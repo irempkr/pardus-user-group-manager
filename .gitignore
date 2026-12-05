@@ -1,0 +1,16 @@
+# Log dosyalari
+*.log
+logs/
+
+# Gecici dosyalar
+*.tmp
+*.bak
+*~
+
+# Kisisel ve gizli ayarlar
+.env
+config.local.conf
+
+# Editor ayarlari
+.vscode/
+.idea/
