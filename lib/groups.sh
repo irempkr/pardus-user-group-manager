@@ -43,3 +43,61 @@ user_groups() {
         return 1
     fi
 }
+
+
+# Yeni grup olustur
+add_group() {
+    local groupname="${1:-}"
+
+    validate_name "$groupname" || return 1
+
+    if group_exists "$groupname"; then
+        show_error "Grup zaten mevcut."
+        return 1
+    fi
+
+    if sudo groupadd "$groupname"; then
+        show_success "Grup olusturuldu: $groupname"
+    else
+        show_error "Grup olusturulamadi."
+        return 1
+    fi
+}
+
+# Mevcut grubu sil
+delete_group() {
+    local groupname="${1:-}"
+    local gid
+
+    validate_name "$groupname" || return 1
+
+    if ! group_exists "$groupname"; then
+        show_error "Grup bulunamadi."
+        return 1
+    fi
+
+    gid=$(getent group "$groupname" | cut -d: -f3)
+
+    if [[ ! "$gid" =~ ^[0-9]+$ ]]; then
+        show_error "Grup numarasi okunamadi."
+        return 1
+    fi
+
+    if [[ "$gid" -lt 1000 || "$gid" -ge 65534 ]]; then
+        show_error "Sistem grubu silinemez."
+        return 1
+    fi
+
+    if getent passwd | awk -F: -v gid="$gid" \
+        '$4 == gid {found=1} END {exit !found}'; then
+        show_error "Grup bir kullanicinin birincil grubudur."
+        return 1
+    fi
+
+    if sudo groupdel "$groupname"; then
+        show_success "Grup silindi: $groupname"
+    else
+        show_error "Grup silinemedi."
+        return 1
+    fi
+}
