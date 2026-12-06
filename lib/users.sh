@@ -29,7 +29,7 @@ user_info() {
         id "$username"
         getent passwd "$username"
     else
-        echo "Hata: Kullanici bulunamadi." >&2
+        show_error "Kullanici bulunamadi."
         return 1
     fi
 }

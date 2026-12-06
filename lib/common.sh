@@ -5,11 +5,18 @@
 # Hata mesaji goster
 show_error() {
     echo "HATA: $*" >&2
-}
 
+    if declare -F log_error > /dev/null; then
+        log_error "$*" || printf 'UYARI: Log yazilamadi.\n' >&2
+    fi
+}
 # Basari mesaji goster
 show_success() {
     echo "BASARILI: $*"
+
+    if declare -F log_info > /dev/null; then
+        log_info "$*" || printf 'UYARI: Log yazilamadi.\n' >&2
+    fi
 }
 
 # Kullanici veya grup adinin bicimini kontrol et

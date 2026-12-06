@@ -19,7 +19,7 @@ group_info() {
     if getent group "$groupname"; then
         return 0
     else
-        echo "Hata: Grup bulunamadi." >&2
+        show_error "Grup bulunamadi."
         return 1
     fi
 }
@@ -33,7 +33,7 @@ user_groups() {
     if id "$username" > /dev/null 2>&1; then
         id -nG "$username"
     else
-        echo "Hata: Kullanici bulunamadi." >&2
+        show_error "Kullanici bulunamadi."
         return 1
     fi
 }

@@ -1,6 +1,7 @@
 # Log dosyalari
 *.log
-logs/
+logs/*
+!logs/.gitkeep
 
 # Gecici dosyalar
 *.tmp
