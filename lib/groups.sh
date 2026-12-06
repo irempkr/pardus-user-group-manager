@@ -149,3 +149,58 @@ add_user_to_group() {
         return 1
     fi
 }
+
+
+# Kullaniciyi gruptan cikar
+remove_user_from_group() {
+    local username="${1:-}"
+    local groupname="${2:-}"
+    local uid
+    local gid
+    local primary_gid
+
+    validate_name "$username" || return 1
+    validate_name "$groupname" || return 1
+
+    if ! user_exists "$username"; then
+        show_error "Kullanici bulunamadi."
+        return 1
+    fi
+
+    if ! group_exists "$groupname"; then
+        show_error "Grup bulunamadi."
+        return 1
+    fi
+
+    uid=$(id -u "$username") || return 1
+    gid=$(getent group "$groupname" | cut -d: -f3)
+    primary_gid=$(id -g "$username") || return 1
+
+    if [[ ! "$gid" =~ ^[0-9]+$ ]]; then
+        show_error "Grup numarasi okunamadi."
+        return 1
+    fi
+
+    if [[ "$uid" -lt 1000 || "$uid" -ge 65534 ||
+          "$gid" -lt 1000 || "$gid" -ge 65534 ]]; then
+        show_error "Sistem hesaplari veya gruplari degistirilemez."
+        return 1
+    fi
+
+    if [[ "$gid" == "$primary_gid" ]]; then
+        show_error "Kullanici birincil grubundan cikarilamaz."
+        return 1
+    fi
+
+    if ! id -nG "$username" | tr ' ' '\n' | grep -Fxq "$groupname"; then
+        show_error "Kullanici bu grubun uyesi degil."
+        return 1
+    fi
+
+    if sudo gpasswd -d "$username" "$groupname"; then
+        show_success "Kullanici gruptan cikarildi: $username -> $groupname"
+    else
+        show_error "Kullanici gruptan cikarilamadi."
+        return 1
+    fi
+}
