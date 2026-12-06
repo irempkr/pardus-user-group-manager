@@ -101,3 +101,51 @@ delete_group() {
         return 1
     fi
 }
+
+
+# Kullaniciyi gruba ekle
+add_user_to_group() {
+    local username="${1:-}"
+    local groupname="${2:-}"
+    local uid
+    local gid
+
+    validate_name "$username" || return 1
+    validate_name "$groupname" || return 1
+
+    if ! user_exists "$username"; then
+        show_error "Kullanici bulunamadi."
+        return 1
+    fi
+
+    if ! group_exists "$groupname"; then
+        show_error "Grup bulunamadi."
+        return 1
+    fi
+
+    uid=$(id -u "$username") || return 1
+    gid=$(getent group "$groupname" | cut -d: -f3)
+
+    if [[ ! "$gid" =~ ^[0-9]+$ ]]; then
+        show_error "Grup numarasi okunamadi."
+        return 1
+    fi
+
+    if [[ "$uid" -lt 1000 || "$uid" -ge 65534 ||
+          "$gid" -lt 1000 || "$gid" -ge 65534 ]]; then
+        show_error "Sistem hesaplari veya gruplari degistirilemez."
+        return 1
+    fi
+
+    if id -nG "$username" | tr ' ' '\n' | grep -Fxq "$groupname"; then
+        show_error "Kullanici zaten bu grubun uyesi."
+        return 1
+    fi
+
+    if sudo usermod -aG "$groupname" "$username"; then
+        show_success "Kullanici gruba eklendi: $username -> $groupname"
+    else
+        show_error "Kullanici gruba eklenemedi."
+        return 1
+    fi
+}
