@@ -14,7 +14,7 @@ show_success() {
 
 # Kullanici veya grup adinin bicimini kontrol et
 validate_name() {
-    local name="$1"
+    local name="${1:-}"
     local LC_ALL=C
 
     if [[ -z "$name" ]]; then
@@ -32,14 +32,76 @@ validate_name() {
 
 # Kullanici sistemde var mi?
 user_exists() {
-    local username="$1"
+    local username="${1:-}"
 
     id -- "$username" > /dev/null 2>&1
 }
 
 # Grup sistemde var mi?
 group_exists() {
-    local groupname="$1"
+    local groupname="${1:-}"
 
     getent group "$groupname" > /dev/null 2>&1
+}
+
+
+# Kullanici veya grup numarasinin araligini kontrol et
+validate_id_range() {
+    local number="${1:-}"
+    local minimum="${2:-}"
+    local maximum="${3:-}"
+
+    if [[ ! "$number" =~ ^[0-9]{1,9}$ ||
+          ! "$minimum" =~ ^[0-9]{1,9}$ ||
+          ! "$maximum" =~ ^[0-9]{1,9}$ ]]; then
+        show_error "Gecersiz kimlik numarasi."
+        return 1
+    fi
+
+    if (( 10#$minimum > 10#$maximum )); then
+        show_error "Gecersiz kimlik araligi."
+        return 1
+    fi
+
+    if (( 10#$number < 10#$minimum ||
+          10#$number > 10#$maximum )); then
+        show_error "Kimlik numarasi izin verilen aralikta degil."
+        return 1
+    fi
+
+    return 0
+}
+
+
+# Normal kullanici numarasini kontrol et
+validate_user_id() {
+    validate_id_range "${1:-}" 1000 60000
+}
+
+# Normal grup numarasini kontrol et
+validate_group_id() {
+    validate_id_range "${1:-}" 1000 60000
+}
+
+# Korunan kullanici adlarini kontrol et
+is_protected_user() {
+    local username="${1:-}"
+
+    [[ "$username" == "root" ||
+       "$username" == "$(id -un)" ||
+       "$username" == "${SUDO_USER:-}" ]]
+}
+
+# Korunan grup adlarini kontrol et
+is_protected_group() {
+    local groupname="${1:-}"
+
+    case "$groupname" in
+        root|sudo|adm|wheel|disk|shadow|docker|lxd)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
 }

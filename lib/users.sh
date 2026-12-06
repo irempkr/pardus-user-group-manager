@@ -15,17 +15,14 @@ list_normal_users() {
     echo "Normal kullanicilar:"
     echo "--------------------------------"
 
-    getent passwd | awk -F: '$3 >= 1000 && $3 < 65534 {print $1}'
+    getent passwd | awk -F: '$3 >= 1000 && $3 <= 60000 {print $1}'
 }
 
 # Kullanici bilgilerini goster
 user_info() {
-    local username="$1"
+    local username="${1:-}"
 
-    if [ -z "$username" ]; then
-        echo "Hata: Kullanici adi bos olamaz." >&2
-        return 1
-    fi
+    validate_name "$username" || return 1
 
     if id "$username" > /dev/null 2>&1; then
         echo "Kullanici bilgileri:"
@@ -71,12 +68,12 @@ delete_user() {
 
     uid=$(id -u "$username") || return 1
 
-    if [[ "$uid" -lt 1000 || "$uid" -ge 65534 ||
-          "$username" == "$(id -un)" ||
-          "$username" == "${SUDO_USER:-}" ]]; then
-        show_error "Bu kullanici silinemez."
-        return 1
+    if is_protected_user "$username"; then
+    show_error "Korunan kullanici silinemez."
+    return 1
     fi
+
+validate_user_id "$uid" || return 1
 
     if sudo userdel "$username"; then
         show_success "Kullanici silindi: $username"
@@ -101,10 +98,12 @@ update_user() {
 
     uid=$(id -u "$username") || return 1
 
-    if [[ "$uid" -lt 1000 || "$uid" -ge 65534 ]]; then
-        show_error "Sistem kullanicisi duzenlenemez."
-        return 1
+    if is_protected_user "$username"; then
+    show_error "Korunan kullanici duzenlenemez."
+    return 1
     fi
+
+validate_user_id "$uid" || return 1
 
     if [[ -z "$fullname" ]]; then
         show_error "Aciklama bilgisi bos olamaz."

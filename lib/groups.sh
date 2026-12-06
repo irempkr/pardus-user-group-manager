@@ -12,12 +12,9 @@ list_groups() {
 
 # Grup bilgilerini goster
 group_info() {
-    local groupname="$1"
+    local groupname="${1:-}"
 
-    if [ -z "$groupname" ]; then
-        echo "Hata: Grup adi bos olamaz." >&2
-        return 1
-    fi
+    validate_name "$groupname" || return 1
 
     if getent group "$groupname"; then
         return 0
@@ -29,12 +26,9 @@ group_info() {
 
 # Kullanicinin ait oldugu gruplari goster
 user_groups() {
-    local username="$1"
+    local username="${1:-}"
 
-    if [ -z "$username" ]; then
-        echo "Hata: Kullanici adi bos olamaz." >&2
-        return 1
-    fi
+    validate_name "$username" || return 1
 
     if id "$username" > /dev/null 2>&1; then
         id -nG "$username"
@@ -78,15 +72,12 @@ delete_group() {
 
     gid=$(getent group "$groupname" | cut -d: -f3)
 
-    if [[ ! "$gid" =~ ^[0-9]+$ ]]; then
-        show_error "Grup numarasi okunamadi."
-        return 1
+    if is_protected_group "$groupname"; then
+    show_error "Korunan grup silinemez."
+    return 1
     fi
 
-    if [[ "$gid" -lt 1000 || "$gid" -ge 65534 ]]; then
-        show_error "Sistem grubu silinemez."
-        return 1
-    fi
+validate_group_id "$gid" || return 1
 
     if getent passwd | awk -F: -v gid="$gid" \
         '$4 == gid {found=1} END {exit !found}'; then
@@ -126,16 +117,18 @@ add_user_to_group() {
     uid=$(id -u "$username") || return 1
     gid=$(getent group "$groupname" | cut -d: -f3)
 
-    if [[ ! "$gid" =~ ^[0-9]+$ ]]; then
-        show_error "Grup numarasi okunamadi."
-        return 1
+    if is_protected_user "$username"; then
+    show_error "Korunan kullanici degistirilemez."
+    return 1
     fi
 
-    if [[ "$uid" -lt 1000 || "$uid" -ge 65534 ||
-          "$gid" -lt 1000 || "$gid" -ge 65534 ]]; then
-        show_error "Sistem hesaplari veya gruplari degistirilemez."
-        return 1
+    if is_protected_group "$groupname"; then
+    show_error "Korunan grup degistirilemez."
+    return 1
     fi
+
+validate_user_id "$uid" || return 1
+validate_group_id "$gid" || return 1
 
     if id -nG "$username" | tr ' ' '\n' | grep -Fxq "$groupname"; then
         show_error "Kullanici zaten bu grubun uyesi."
@@ -176,16 +169,18 @@ remove_user_from_group() {
     gid=$(getent group "$groupname" | cut -d: -f3)
     primary_gid=$(id -g "$username") || return 1
 
-    if [[ ! "$gid" =~ ^[0-9]+$ ]]; then
-        show_error "Grup numarasi okunamadi."
-        return 1
-    fi
+    if is_protected_user "$username"; then
+    show_error "Korunan kullanici degistirilemez."
+    return 1
+fi
 
-    if [[ "$uid" -lt 1000 || "$uid" -ge 65534 ||
-          "$gid" -lt 1000 || "$gid" -ge 65534 ]]; then
-        show_error "Sistem hesaplari veya gruplari degistirilemez."
-        return 1
-    fi
+if is_protected_group "$groupname"; then
+    show_error "Korunan grup degistirilemez."
+    return 1
+fi
+
+validate_user_id "$uid" || return 1
+validate_group_id "$gid" || return 1
 
     if [[ "$gid" == "$primary_gid" ]]; then
         show_error "Kullanici birincil grubundan cikarilamaz."
