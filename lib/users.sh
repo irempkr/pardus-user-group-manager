@@ -15,7 +15,10 @@ list_normal_users() {
     echo "Normal kullanicilar:"
     echo "--------------------------------"
 
-    getent passwd | awk -F: '$3 >= 1000 && $3 <= 60000 {print $1}'
+    getent passwd | awk -F: \
+        -v min="${USER_UID_MIN:-1000}" \
+        -v max="${USER_UID_MAX:-60000}" \
+        '$3 >= min && $3 <= max {print $1}'
 }
 
 # Kullanici bilgilerini goster

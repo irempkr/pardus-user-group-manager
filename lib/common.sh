@@ -82,12 +82,16 @@ validate_id_range() {
 
 # Normal kullanici numarasini kontrol et
 validate_user_id() {
-    validate_id_range "${1:-}" 1000 60000
+    validate_id_range "${1:-}" \
+        "${USER_UID_MIN:-1000}" \
+        "${USER_UID_MAX:-60000}"
 }
 
 # Normal grup numarasini kontrol et
 validate_group_id() {
-    validate_id_range "${1:-}" 1000 60000
+    validate_id_range "${1:-}" \
+        "${GROUP_GID_MIN:-1000}" \
+        "${GROUP_GID_MAX:-60000}"
 }
 
 # Korunan kullanici adlarini kontrol et
