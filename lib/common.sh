@@ -15,6 +15,7 @@ show_success() {
 # Kullanici veya grup adinin bicimini kontrol et
 validate_name() {
     local name="$1"
+    local LC_ALL=C
 
     if [[ -z "$name" ]]; then
         show_error "Isim bos olamaz."
