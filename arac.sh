@@ -34,6 +34,9 @@ source "$BASE_DIR/lib/users.sh" || exit 1
 # shellcheck source=lib/groups.sh
 source "$BASE_DIR/lib/groups.sh" || exit 1
 
+# shellcheck source=interfaces/cli.sh
+source "$BASE_DIR/interfaces/cli.sh" || exit 1
+
 # Log sistemini baslat
 if ! init_log; then
     echo "HATA: Log sistemi baslatilamadi." >&2
@@ -42,10 +45,5 @@ fi
 
 log_info "Program baslatildi. Surum: $APP_VERSION"
 
-# Program basligini goster
-echo "========================================"
-echo "    $APP_NAME"
-echo "========================================"
-echo "Pardus Linux Yönetim Aracına Hoş Geldiniz."
-echo "Program sürümü: $APP_VERSION"
-echo "Varsayılan arayüz: $DEFAULT_INTERFACE"
+# Komut satiri arayuzunu baslat
+cli_main "$@"
