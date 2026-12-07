@@ -202,14 +202,24 @@ cli_membership() {
 
 # Ana CLI komut yonlendirme fonksiyonu
 cli_main() {
-    local command="${1:-help}"
+    local command="${1-help}"
 
     case "$command" in
         help|--help|-h)
+            if [[ $# -gt 1 ]]; then
+                show_error "Kullanim: ./arac.sh --help"
+                return 1
+            fi
+
             cli_help
             ;;
 
         version|--version|-v)
+            if [[ $# -ne 1 ]]; then
+                show_error "Kullanim: ./arac.sh --version"
+                return 1
+            fi
+
             cli_version
             ;;
 
@@ -223,7 +233,7 @@ cli_main() {
             cli_group "$@"
             ;;
 
-                membership)
+        membership)
             shift
             cli_membership "$@"
             ;;
@@ -235,4 +245,3 @@ cli_main() {
             ;;
     esac
 }
-
