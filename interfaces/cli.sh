@@ -31,7 +31,9 @@ Grup islemleri:
   group delete <grup>              Grup sil
 
 Grup uyeligi islemleri:
-  membership             Grup uyeligi yonetimi
+  membership list <kullanici>           Kullanicinin gruplarini listele
+  membership add <kullanici> <grup>     Kullaniciyi gruba ekle
+  membership remove <kullanici> <grup>  Kullaniciyi gruptan cikar
 
 EOF
 }
@@ -158,6 +160,46 @@ cli_group() {
     esac
 }
 
+# Grup uyeligi komut yonlendirmesi
+cli_membership() {
+    local action="${1:-}"
+
+    case "$action" in
+        list)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh membership list <kullanici>"
+                return 1
+            fi
+
+            user_groups "$2"
+            ;;
+
+        add)
+            if [[ $# -ne 3 ]]; then
+                show_error "Kullanim: ./arac.sh membership add <kullanici> <grup>"
+                return 1
+            fi
+
+            add_user_to_group "$2" "$3"
+            ;;
+
+        remove)
+            if [[ $# -ne 3 ]]; then
+                show_error "Kullanim: ./arac.sh membership remove <kullanici> <grup>"
+                return 1
+            fi
+
+            remove_user_from_group "$2" "$3"
+            ;;
+
+        *)
+            show_error "Gecersiz veya eksik grup uyeligi komutu."
+            echo "Yardim icin: ./arac.sh --help"
+            return 1
+            ;;
+    esac
+}
+
 # Ana CLI komut yonlendirme fonksiyonu
 cli_main() {
     local command="${1:-help}"
@@ -181,9 +223,9 @@ cli_main() {
             cli_group "$@"
             ;;
 
-        membership)
-            echo "Grup uyeligi henuz CLI arayuzune baglanmadi."
-            return 1
+                membership)
+            shift
+            cli_membership "$@"
             ;;
 
         *)
