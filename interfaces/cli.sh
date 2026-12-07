@@ -25,7 +25,10 @@ Kullanici islemleri:
   user delete <kullanici>          Kullanici sil
 
 Grup islemleri:
-  group                  Grup yonetimi
+  group list                      Tum gruplari listele
+  group info <grup>                Grup bilgilerini goster
+  group add <grup>                 Yeni grup olustur
+  group delete <grup>              Grup sil
 
 Grup uyeligi islemleri:
   membership             Grup uyeligi yonetimi
@@ -105,6 +108,56 @@ cli_user() {
             ;;
     esac
 }
+
+# Grup islemleri komut yonlendirmesi
+cli_group() {
+    local action="${1:-}"
+
+    case "$action" in
+        list)
+            if [[ $# -ne 1 ]]; then
+                show_error "Kullanim: ./arac.sh group list"
+                return 1
+            fi
+
+            list_groups
+            ;;
+
+        info)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh group info <grup>"
+                return 1
+            fi
+
+            group_info "$2"
+            ;;
+
+        add)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh group add <grup>"
+                return 1
+            fi
+
+            add_group "$2"
+            ;;
+
+        delete)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh group delete <grup>"
+                return 1
+            fi
+
+            delete_group "$2"
+            ;;
+
+        *)
+            show_error "Gecersiz veya eksik grup komutu."
+            echo "Yardim icin: ./arac.sh --help"
+            return 1
+            ;;
+    esac
+}
+
 # Ana CLI komut yonlendirme fonksiyonu
 cli_main() {
     local command="${1:-help}"
@@ -124,8 +177,8 @@ cli_main() {
             ;;
 
         group)
-            echo "Grup yonetimi henuz CLI arayuzune baglanmadi."
-            return 1
+            shift
+            cli_group "$@"
             ;;
 
         membership)
