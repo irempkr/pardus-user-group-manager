@@ -17,7 +17,12 @@ Genel komutlar:
   version, --version     Program surumunu goster
 
 Kullanici islemleri:
-  user                   Kullanici yonetimi
+  user list                       Tum kullanicilari listele
+  user list-normal                Normal kullanicilari listele
+  user info <kullanici>            Kullanici bilgilerini goster
+  user add <kullanici>             Kullanici olustur
+  user update <kullanici> <aciklama>  Kullanici bilgilerini guncelle
+  user delete <kullanici>          Kullanici sil
 
 Grup islemleri:
   group                  Grup yonetimi
@@ -34,6 +39,72 @@ cli_version() {
     echo "Surum: $APP_VERSION"
 }
 
+# Kullanici islemleri komut yonlendirmesi
+cli_user() {
+    local action="${1:-}"
+
+    case "$action" in
+        list)
+            if [[ $# -ne 1 ]]; then
+                show_error "Kullanim: ./arac.sh user list"
+                return 1
+            fi
+
+            list_users
+            ;;
+
+        list-normal)
+            if [[ $# -ne 1 ]]; then
+                show_error "Kullanim: ./arac.sh user list-normal"
+                return 1
+            fi
+
+            list_normal_users
+            ;;
+
+        info)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh user info <kullanici>"
+                return 1
+            fi
+
+            user_info "$2"
+            ;;
+
+        add)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh user add <kullanici>"
+                return 1
+            fi
+
+            add_user "$2"
+            ;;
+
+        update)
+            if [[ $# -ne 3 ]]; then
+                show_error "Kullanim: ./arac.sh user update <kullanici> <aciklama>"
+                return 1
+            fi
+
+            update_user "$2" "$3"
+            ;;
+
+        delete)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh user delete <kullanici>"
+                return 1
+            fi
+
+            delete_user "$2"
+            ;;
+
+        *)
+            show_error "Gecersiz veya eksik kullanici komutu."
+            echo "Yardim icin: ./arac.sh --help"
+            return 1
+            ;;
+    esac
+}
 # Ana CLI komut yonlendirme fonksiyonu
 cli_main() {
     local command="${1:-help}"
@@ -48,8 +119,8 @@ cli_main() {
             ;;
 
         user)
-            echo "Kullanici yonetimi henuz CLI arayuzune baglanmadi."
-            return 1
+            shift
+            cli_user "$@"
             ;;
 
         group)
