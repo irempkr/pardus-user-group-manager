@@ -80,6 +80,29 @@ tui_input_fullname() {
         3>&1 1>&2 2>&3
 }
 
+# Grup adi al
+tui_input_groupname() {
+    whiptail \
+        --title "Grup Bilgisi" \
+        --ok-button "Tamam" \
+        --cancel-button "Iptal" \
+        --inputbox "Grup adini giriniz:" \
+        10 60 \
+        3>&1 1>&2 2>&3
+}
+
+# Grup adini arayuzde dogrula
+tui_validate_groupname() {
+    local output
+
+    if ! output=$(validate_name "$1" 2>&1); then
+        tui_message "$output"
+        return 1
+    fi
+
+    return 0
+}
+
 # Islem onayi al
 tui_confirm() {
     local message="$1"
@@ -168,6 +191,61 @@ tui_user_menu() {
     done
 }
 
+# Grup yonetimi menusu
+tui_group_menu() {
+    local choice
+    local groupname
+
+    while true; do
+        choice=$(whiptail \
+            --title "Grup Yonetimi" \
+            --ok-button "Sec" \
+            --cancel-button "Geri" \
+            --menu "Yapmak istediginiz islemi seciniz:" \
+            20 75 8 \
+            "1" "Tum gruplari listele" \
+            "2" "Grup bilgilerini goster" \
+            "3" "Grup ekle" \
+            "4" "Grup sil" \
+            "0" "Ana menuye don" \
+            3>&1 1>&2 2>&3) || return 0
+
+        case "$choice" in
+            1)
+                tui_show_output list_groups
+                ;;
+
+            2)
+                groupname=$(tui_input_groupname) || continue
+                tui_validate_groupname "$groupname" || continue
+                tui_show_output group_info "$groupname"
+                ;;
+
+            3)
+                groupname=$(tui_input_groupname) || continue
+                tui_validate_groupname "$groupname" || continue
+
+                if tui_confirm "$groupname grubu olusturulsun mu?"; then
+                    tui_message "Simulasyon: $groupname grubu olusturma istegi onaylandi."
+                fi
+                ;;
+
+            4)
+                groupname=$(tui_input_groupname) || continue
+                tui_validate_groupname "$groupname" || continue
+
+                if tui_confirm "$groupname grubu silinsin mi?"; then
+                    tui_message "Simulasyon: $groupname grubu silme istegi onaylandi."
+                fi
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
+}
+
 # Ana menu
 tui_main() {
     tui_check_dependencies || return 1
@@ -203,7 +281,7 @@ tui_main() {
                 ;;
 
             2)
-                tui_message "Grup yonetimi menusu hazirlaniyor."
+                tui_group_menu
                 ;;
 
             3)
@@ -224,4 +302,3 @@ tui_main() {
         esac
     done
 }
-
