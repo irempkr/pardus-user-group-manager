@@ -27,6 +27,147 @@ tui_message() {
         --msgbox "$message" 12 65
 }
 
+# Metin sonucunu pencerede goster
+tui_show_output() {
+    local output
+    local status
+
+    output=$("$@" 2>&1)
+    status=$?
+
+    if [[ "$status" -eq 0 ]]; then
+        whiptail \
+            --title "Islem Sonucu" \
+            --ok-button "Tamam" \
+            --scrolltext \
+            --msgbox "$output" 22 78
+    else
+        tui_message "$output"
+    fi
+}
+
+# Kullanici adi al
+tui_input_username() {
+    whiptail \
+        --title "Kullanici Bilgisi" \
+        --ok-button "Tamam" \
+        --cancel-button "Iptal" \
+        --inputbox "Kullanici adini giriniz:" \
+        10 60 \
+        3>&1 1>&2 2>&3
+}
+
+# Kullanici adini arayuzde dogrula
+tui_validate_username() {
+    local output
+
+    if ! output=$(validate_name "$1" 2>&1); then
+        tui_message "$output"
+        return 1
+    fi
+
+    return 0
+}
+
+# Kullanici aciklamasi al
+tui_input_fullname() {
+    whiptail \
+        --title "Kullanici Aciklamasi" \
+        --ok-button "Tamam" \
+        --cancel-button "Iptal" \
+        --inputbox "Yeni aciklamayi giriniz:" \
+        10 65 \
+        3>&1 1>&2 2>&3
+}
+
+# Islem onayi al
+tui_confirm() {
+    local message="$1"
+
+    whiptail \
+        --title "Islem Onayi" \
+        --yes-button "Evet" \
+        --no-button "Hayir" \
+        --defaultno \
+        --yesno "$message" 12 65
+}
+
+# Kullanici yonetimi menusu
+tui_user_menu() {
+    local choice
+    local username
+    local fullname
+
+    while true; do
+        choice=$(whiptail \
+            --title "Kullanici Yonetimi" \
+            --ok-button "Sec" \
+            --cancel-button "Geri" \
+            --menu "Yapmak istediginiz islemi seciniz:" \
+            20 75 8 \
+            "1" "Tum kullanicilari listele" \
+            "2" "Normal kullanicilari listele" \
+            "3" "Kullanici bilgilerini goster" \
+            "4" "Kullanici ekle" \
+            "5" "Kullanici bilgilerini guncelle" \
+            "6" "Kullanici sil" \
+            "0" "Ana menuye don" \
+            3>&1 1>&2 2>&3) || return 0
+
+        case "$choice" in
+            1)
+                tui_show_output list_users
+                ;;
+
+            2)
+                tui_show_output list_normal_users
+                ;;
+
+            3)
+                username=$(tui_input_username) || continue
+                tui_show_output user_info "$username"
+                ;;
+
+            4)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+
+                if tui_confirm "$username kullanicisi olusturulsun mu?"; then
+                    tui_message "Simulasyon: $username kullanicisi olusturma istegi onaylandi."
+                fi
+                ;;
+
+            5)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+                fullname=$(tui_input_fullname) || continue
+
+                if [[ -z "$fullname" ]]; then
+                    tui_message "Aciklama bilgisi bos olamaz."
+                    continue
+                fi
+
+                if tui_confirm "$username kullanicisi guncellensin mi?"; then
+                    tui_message "Simulasyon: $username - $fullname"
+                fi
+                ;;
+
+            6)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+
+                if tui_confirm "$username kullanicisi silinsin mi?"; then
+                    tui_message "Simulasyon: $username kullanicisi silme istegi onaylandi."
+                fi
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
+}
+
 # Ana menu
 tui_main() {
     tui_check_dependencies || return 1
@@ -58,7 +199,7 @@ tui_main() {
 
         case "$choice" in
             1)
-                tui_message "Kullanici yonetimi menusu hazirlaniyor."
+                tui_user_menu
                 ;;
 
             2)
