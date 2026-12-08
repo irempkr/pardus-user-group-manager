@@ -246,6 +246,63 @@ tui_group_menu() {
     done
 }
 
+# Grup uyeligi yonetimi menusu
+tui_membership_menu() {
+    local choice
+    local username
+    local groupname
+
+    while true; do
+        choice=$(whiptail \
+            --title "Grup Uyeligi Yonetimi" \
+            --ok-button "Sec" \
+            --cancel-button "Geri" \
+            --menu "Yapmak istediginiz islemi seciniz:" \
+            20 75 8 \
+            "1" "Kullanicinin gruplarini listele" \
+            "2" "Kullaniciyi gruba ekle" \
+            "3" "Kullaniciyi gruptan cikar" \
+            "0" "Ana menuye don" \
+            3>&1 1>&2 2>&3) || return 0
+
+        case "$choice" in
+            1)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+                tui_show_output user_groups "$username"
+                ;;
+
+            2)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+
+                groupname=$(tui_input_groupname) || continue
+                tui_validate_groupname "$groupname" || continue
+
+                if tui_confirm "$username kullanicisi $groupname grubuna eklensin mi?"; then
+                    tui_message "Simulasyon: $username -> $groupname ekleme istegi onaylandi."
+                fi
+                ;;
+
+            3)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+
+                groupname=$(tui_input_groupname) || continue
+                tui_validate_groupname "$groupname" || continue
+
+                if tui_confirm "$username kullanicisi $groupname grubundan cikarilsin mi?"; then
+                    tui_message "Simulasyon: $username -> $groupname cikarma istegi onaylandi."
+                fi
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
+}
+
 # Ana menu
 tui_main() {
     tui_check_dependencies || return 1
@@ -285,7 +342,7 @@ tui_main() {
                 ;;
 
             3)
-                tui_message "Grup uyeligi menusu hazirlaniyor."
+                tui_membership_menu
                 ;;
 
             4)
