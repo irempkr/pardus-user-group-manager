@@ -44,6 +44,8 @@ tui_show_output() {
     else
         tui_message "$output"
     fi
+
+    return "$status"
 }
 
 # Kullanici adi al

@@ -13,6 +13,7 @@ Kullanim:
   ./arac.sh [komut] [alt-komut] [parametreler]
 
 Genel komutlar:
+  --tui                  Whiptail terminal arayuzunu baslat
   help, --help, -h       Yardim ekranini goster
   version, --version     Program surumunu goster
 

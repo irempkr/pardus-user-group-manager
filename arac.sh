@@ -21,7 +21,7 @@ if [[ "$LOG_FILE" != /* ]]; then
     LOG_FILE="$BASE_DIR/$LOG_FILE"
 fi
 
-# Modulleri yukle
+# Ortak modulleri yukle
 # shellcheck source=lib/logging.sh
 source "$BASE_DIR/lib/logging.sh" || exit 1
 
@@ -34,8 +34,13 @@ source "$BASE_DIR/lib/users.sh" || exit 1
 # shellcheck source=lib/groups.sh
 source "$BASE_DIR/lib/groups.sh" || exit 1
 
+# CLI arayuzunu yukle
 # shellcheck source=interfaces/cli.sh
 source "$BASE_DIR/interfaces/cli.sh" || exit 1
+
+# TUI arayuzunu yukle
+# shellcheck source=interfaces/tui.sh
+source "$BASE_DIR/interfaces/tui.sh" || exit 1
 
 # Log sistemini baslat
 if ! init_log; then
@@ -45,5 +50,24 @@ fi
 
 log_info "Program baslatildi. Surum: $APP_VERSION"
 
-# Komut satiri arayuzunu baslat
-cli_main "$@"
+# Arayuz secimi
+case "${1-}" in
+    --tui)
+        if [[ $# -ne 1 ]]; then
+            show_error "Kullanim: ./arac.sh --tui"
+            exit 1
+        fi
+
+        log_info "TUI arayuzu baslatildi."
+        tui_main
+        ;;
+
+    *)
+        if [[ $# -eq 0 && "$DEFAULT_INTERFACE" == "tui" ]]; then
+            log_info "Varsayilan TUI arayuzu baslatildi."
+            tui_main
+        else
+            cli_main "$@"
+        fi
+        ;;
+esac
