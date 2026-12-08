@@ -303,6 +303,51 @@ tui_membership_menu() {
     done
 }
 
+# Log kayitlarini goruntule
+tui_show_logs() {
+    local log_file="${LOG_FILE:-logs/arac.log}"
+    local output
+
+    if [[ ! -f "$log_file" ]]; then
+        tui_message "Log dosyasi bulunamadi."
+        return 1
+    fi
+
+    if [[ ! -r "$log_file" ]]; then
+        tui_message "Log dosyasi okunamiyor."
+        return 1
+    fi
+
+    if [[ ! -s "$log_file" ]]; then
+        tui_message "Henuz log kaydi bulunmuyor."
+        return 0
+    fi
+
+    if ! output=$(tail -n 100 -- "$log_file" 2>&1); then
+        tui_message "Log kayitlari okunamadi: $output"
+        return 1
+    fi
+
+    whiptail \
+        --title "Log Kayitlari - Son 100 Satir" \
+        --ok-button "Tamam" \
+        --scrolltext \
+        --msgbox "$output" 24 80
+}
+
+# Program bilgilerini goruntule
+tui_show_about() {
+    local info
+
+    printf -v info '%s\n\nSurum: %s\nPlatform: Pardus Linux\nArayuz: Whiptail (TUI)\n\nLinux Dersi Donem Projesi\n\nKullanici, grup ve uyelik yonetimi\nLog kayit sistemi\nCLI ve TUI arayuzleri' \
+        "$APP_NAME" "$APP_VERSION"
+
+    whiptail \
+        --title "Program Bilgileri" \
+        --ok-button "Tamam" \
+        --msgbox "$info" 20 75
+}
+
 # Ana menu
 tui_main() {
     tui_check_dependencies || return 1
@@ -346,11 +391,11 @@ tui_main() {
                 ;;
 
             4)
-                tui_message "Log goruntuleme menusu hazirlaniyor."
+                tui_show_logs
                 ;;
 
             5)
-                tui_message "Program surumu: $APP_VERSION"
+                tui_show_about
                 ;;
 
             0)
