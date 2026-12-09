@@ -47,7 +47,25 @@ tui_show_output() {
 
     return "$status"
 }
+# Islem yonlendirme yardimcisi
+tui_run_action() {
+    local action="$1"
+    shift
 
+    case "$action" in
+        add_user|update_user|delete_user|\
+        add_group|delete_group|\
+        add_user_to_group|remove_user_from_group)
+            tui_message "Deneme islemi: $action $*"
+            return 0
+            ;;
+
+        *)
+            tui_message "Gecersiz islem."
+            return 1
+            ;;
+    esac
+}
 # Kullanici adi al
 tui_input_username() {
     whiptail \
@@ -158,7 +176,7 @@ tui_user_menu() {
                 tui_validate_username "$username" || continue
 
                 if tui_confirm "$username kullanicisi olusturulsun mu?"; then
-                    tui_message "Simulasyon: $username kullanicisi olusturma istegi onaylandi."
+                    tui_run_action add_user "$username"
                 fi
                 ;;
 
@@ -173,7 +191,7 @@ tui_user_menu() {
                 fi
 
                 if tui_confirm "$username kullanicisi guncellensin mi?"; then
-                    tui_message "Simulasyon: $username - $fullname"
+                    tui_run_action update_user "$username" "$fullname"
                 fi
                 ;;
 
@@ -182,7 +200,7 @@ tui_user_menu() {
                 tui_validate_username "$username" || continue
 
                 if tui_confirm "$username kullanicisi silinsin mi?"; then
-                    tui_message "Simulasyon: $username kullanicisi silme istegi onaylandi."
+                    tui_run_action delete_user "$username"
                 fi
                 ;;
 
@@ -228,7 +246,7 @@ tui_group_menu() {
                 tui_validate_groupname "$groupname" || continue
 
                 if tui_confirm "$groupname grubu olusturulsun mu?"; then
-                    tui_message "Simulasyon: $groupname grubu olusturma istegi onaylandi."
+                    tui_run_action add_group "$groupname"
                 fi
                 ;;
 
@@ -237,7 +255,7 @@ tui_group_menu() {
                 tui_validate_groupname "$groupname" || continue
 
                 if tui_confirm "$groupname grubu silinsin mi?"; then
-                    tui_message "Simulasyon: $groupname grubu silme istegi onaylandi."
+                    tui_run_action delete_group "$groupname"
                 fi
                 ;;
 
@@ -282,7 +300,7 @@ tui_membership_menu() {
                 tui_validate_groupname "$groupname" || continue
 
                 if tui_confirm "$username kullanicisi $groupname grubuna eklensin mi?"; then
-                    tui_message "Simulasyon: $username -> $groupname ekleme istegi onaylandi."
+                    tui_run_action add_user_to_group "$username" "$groupname"
                 fi
                 ;;
 
@@ -294,7 +312,7 @@ tui_membership_menu() {
                 tui_validate_groupname "$groupname" || continue
 
                 if tui_confirm "$username kullanicisi $groupname grubundan cikarilsin mi?"; then
-                    tui_message "Simulasyon: $username -> $groupname cikarma istegi onaylandi."
+                    tui_run_action remove_user_from_group "$username" "$groupname"
                 fi
                 ;;
 

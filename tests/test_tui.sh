@@ -96,7 +96,37 @@ run_test "Bilgilendirme mesaji" \
 run_test "Onay penceresi" \
     0 "--defaultno" \
     tui_confirm "Islem onaylansin mi?"
+run_test "Kullanici ekleme yonlendirmesi" \
+    0 "Deneme islemi: add_user tui_test" \
+    tui_run_action add_user tui_test
 
+run_test "Kullanici guncelleme yonlendirmesi" \
+    0 "Deneme islemi: update_user tui_test Deneme Kullanici" \
+    tui_run_action update_user tui_test "Deneme Kullanici"
+
+run_test "Kullanici silme yonlendirmesi" \
+    0 "Deneme islemi: delete_user tui_test" \
+    tui_run_action delete_user tui_test
+
+run_test "Grup ekleme yonlendirmesi" \
+    0 "Deneme islemi: add_group tui_grup" \
+    tui_run_action add_group tui_grup
+
+run_test "Grup silme yonlendirmesi" \
+    0 "Deneme islemi: delete_group tui_grup" \
+    tui_run_action delete_group tui_grup
+
+run_test "Gruba ekleme yonlendirmesi" \
+    0 "Deneme islemi: add_user_to_group tui_test tui_grup" \
+    tui_run_action add_user_to_group tui_test tui_grup
+
+run_test "Gruptan cikarma yonlendirmesi" \
+    0 "Deneme islemi: remove_user_from_group tui_test tui_grup" \
+    tui_run_action remove_user_from_group tui_test tui_grup
+
+run_test "Gecersiz islem yonlendirmesi" \
+    1 "Gecersiz islem." \
+    tui_run_action bilinmeyen_islem
 echo "========================================"
 echo "TEST SONUCLARI"
 echo "========================================"
