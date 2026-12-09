@@ -243,6 +243,67 @@ gui_group_menu() {
     done
 }
 
+# Grup üyeliği yönetimi alt menüsü
+gui_membership_menu() {
+    local choice
+    local username
+    local groupname
+
+    while true; do
+        choice=$(zenity --list \
+            --title="Grup Üyeliği Yönetimi" \
+            --text="Yapmak istediğiniz işlemi seçiniz:" \
+            --column="No" \
+            --column="İşlem" \
+            --hide-column=1 \
+            --print-column=1 \
+            --width=650 \
+            --height=400 \
+            --ok-label="Seç" \
+            --cancel-label="Geri" \
+            "1" "Kullanıcının gruplarını listele" \
+            "2" "Kullanıcıyı gruba ekle" \
+            "3" "Kullanıcıyı gruptan çıkar" \
+            "0" "Ana menüye dön") || return 0
+
+        case "$choice" in
+            1)
+                username=$(gui_input_username) || continue
+                gui_validate_name "$username" || continue
+                gui_show_output user_groups "$username"
+                ;;
+
+            2)
+                username=$(gui_input_username) || continue
+                gui_validate_name "$username" || continue
+
+                groupname=$(gui_input_groupname) || continue
+                gui_validate_name "$groupname" || continue
+
+                if gui_confirm "$username kullanıcısı $groupname grubuna eklensin mi?"; then
+                    gui_message "Deneme işlemi: $username kullanıcısını $groupname grubuna ekleme"
+                fi
+                ;;
+
+            3)
+                username=$(gui_input_username) || continue
+                gui_validate_name "$username" || continue
+
+                groupname=$(gui_input_groupname) || continue
+                gui_validate_name "$groupname" || continue
+
+                if gui_confirm "$username kullanıcısı $groupname grubundan çıkarılsın mı?"; then
+                    gui_message "Deneme işlemi: $username kullanıcısını $groupname grubundan çıkarma"
+                fi
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
+}
+
 # Grafiksel ana menü
 gui_main() {
     gui_check_dependencies || return 1
@@ -278,7 +339,7 @@ gui_main() {
                 ;;
 
             3)
-                gui_message "Grup Üyeliği Yönetimi"
+                gui_membership_menu
                 ;;
 
             4)
