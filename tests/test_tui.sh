@@ -35,7 +35,32 @@ mock_arguments() {
     printf '%s\n' "$@"
     return 0
 }
+# Onay verme testi
+mock_confirm_yes() {
+    whiptail() {
+        return 0
+    }
 
+    tui_confirm "Islem onaylansin mi?"
+}
+
+# Onay vermeme testi
+mock_confirm_no() {
+    whiptail() {
+        return 1
+    }
+
+    tui_confirm "Islem onaylansin mi?"
+}
+
+# ESC ile iptal testi
+mock_confirm_escape() {
+    whiptail() {
+        return 255
+    }
+
+    tui_confirm "Islem onaylansin mi?"
+}
 # Test fonksiyonu
 run_test() {
     local name="$1"
@@ -127,6 +152,14 @@ run_test "Gruptan cikarma yonlendirmesi" \
 run_test "Gecersiz islem yonlendirmesi" \
     1 "Gecersiz islem." \
     tui_run_action bilinmeyen_islem
+run_test "Evet onay kontrolu" \
+    0 "" mock_confirm_yes
+
+run_test "Hayir iptal kontrolu" \
+    1 "" mock_confirm_no
+
+run_test "ESC iptal kontrolu" \
+    255 "" mock_confirm_escape
 echo "========================================"
 echo "TEST SONUCLARI"
 echo "========================================"
