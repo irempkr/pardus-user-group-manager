@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Grafiksel kullanıcı arayuzu (GUI)
+# Grafiksel kullanıcı arayüzü (GUI)
 
 # Zenity kurulumunu kontrol et
 gui_check_dependencies() {
@@ -10,7 +10,7 @@ gui_check_dependencies() {
     fi
 
     if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
-        show_error "Grafiksel masaustu ortami bulunamadı."
+        show_error "Grafiksel masaüstü ortamı bulunamadı."
         return 1
     fi
 
@@ -22,6 +22,7 @@ gui_message() {
     zenity --info \
         --title="$APP_NAME" \
         --text="$1" \
+        --no-markup \
         --width=500
 }
 
@@ -30,20 +31,23 @@ gui_error() {
     zenity --error \
         --title="Hata" \
         --text="$1" \
+        --no-markup \
         --width=500
 }
 
 # Onay penceresi
 gui_confirm() {
     zenity --question \
-        --title="İşlem Onayi" \
+        --title="İşlem Onayı" \
         --text="$1" \
+        --no-markup \
         --ok-label="Evet" \
         --cancel-label="Hayır" \
+        --default-cancel \
         --width=500
 }
 
-# İşlem sonucunu grafiksel pencerede göster
+# İşlem sonucunu göster
 gui_show_output() {
     local output
     local status
@@ -63,23 +67,31 @@ gui_show_output() {
     return "$status"
 }
 
-# Kullanıcı adi al
+# Kullanıcı adı al
 gui_input_username() {
     zenity --entry \
         --title="Kullanıcı Bilgisi" \
-        --text="Kullanıcı adini giriniz:" \
+        --text="Kullanıcı adını giriniz:" \
         --width=500
 }
 
-# Kullanıcı açıklamasi al
+# Kullanıcı açıklaması al
 gui_input_fullname() {
     zenity --entry \
-        --title="Kullanıcı Açıklamasi" \
-        --text="Yeni açıklamayi giriniz:" \
+        --title="Kullanıcı Açıklaması" \
+        --text="Yeni açıklamayı giriniz:" \
         --width=500
 }
 
-# Girilen ismi dogrula
+# Grup adı al
+gui_input_groupname() {
+    zenity --entry \
+        --title="Grup Bilgisi" \
+        --text="Grup adını giriniz:" \
+        --width=500
+}
+
+# Girilen ismi doğrula
 gui_validate_name() {
     local output
 
@@ -91,7 +103,7 @@ gui_validate_name() {
     return 0
 }
 
-# Kullanıcı yonetimi alt menusu
+# Kullanıcı yönetimi alt menüsü
 gui_user_menu() {
     local choice
     local username
@@ -109,13 +121,13 @@ gui_user_menu() {
             --height=400 \
             --ok-label="Seç" \
             --cancel-label="Geri" \
-            "1" "Tüm kullanıcılari listele" \
-            "2" "Normal kullanıcılari listele" \
+            "1" "Tüm kullanıcıları listele" \
+            "2" "Normal kullanıcıları listele" \
             "3" "Kullanıcı bilgilerini göster" \
             "4" "Kullanıcı ekle" \
             "5" "Kullanıcı bilgilerini güncelle" \
             "6" "Kullanıcı sil" \
-            "0" "Ana menuye dön") || return 0
+            "0" "Ana menüye dön") || return 0
 
         case "$choice" in
             1)
@@ -136,7 +148,7 @@ gui_user_menu() {
                 username=$(gui_input_username) || continue
                 gui_validate_name "$username" || continue
 
-                if gui_confirm "$username kullanıcısi oluşturulsun mu?"; then
+                if gui_confirm "$username kullanıcısı oluşturulsun mu?"; then
                     gui_message "Deneme işlemi: Kullanıcı ekleme - $username"
                 fi
                 ;;
@@ -151,7 +163,7 @@ gui_user_menu() {
                     continue
                 fi
 
-                if gui_confirm "$username kullanıcısi güncellensin mi?"; then
+                if gui_confirm "$username kullanıcısı güncellensin mi?"; then
                     gui_message "Deneme işlemi: $username - $fullname"
                 fi
                 ;;
@@ -160,7 +172,7 @@ gui_user_menu() {
                 username=$(gui_input_username) || continue
                 gui_validate_name "$username" || continue
 
-                if gui_confirm "$username kullanıcısi silinsin mi?"; then
+                if gui_confirm "$username kullanıcısı silinsin mi?"; then
                     gui_message "Deneme işlemi: Kullanıcı silme - $username"
                 fi
                 ;;
@@ -172,7 +184,66 @@ gui_user_menu() {
     done
 }
 
-# Grafiksel ana menu
+# Grup yönetimi alt menüsü
+gui_group_menu() {
+    local choice
+    local groupname
+
+    while true; do
+        choice=$(zenity --list \
+            --title="Grup Yönetimi" \
+            --text="Yapmak istediğiniz işlemi seçiniz:" \
+            --column="No" \
+            --column="İşlem" \
+            --hide-column=1 \
+            --print-column=1 \
+            --width=650 \
+            --height=400 \
+            --ok-label="Seç" \
+            --cancel-label="Geri" \
+            "1" "Tüm grupları listele" \
+            "2" "Grup bilgilerini göster" \
+            "3" "Grup ekle" \
+            "4" "Grup sil" \
+            "0" "Ana menüye dön") || return 0
+
+        case "$choice" in
+            1)
+                gui_show_output list_groups
+                ;;
+
+            2)
+                groupname=$(gui_input_groupname) || continue
+                gui_validate_name "$groupname" || continue
+                gui_show_output group_info "$groupname"
+                ;;
+
+            3)
+                groupname=$(gui_input_groupname) || continue
+                gui_validate_name "$groupname" || continue
+
+                if gui_confirm "$groupname grubu oluşturulsun mu?"; then
+                    gui_message "Deneme işlemi: Grup ekleme - $groupname"
+                fi
+                ;;
+
+            4)
+                groupname=$(gui_input_groupname) || continue
+                gui_validate_name "$groupname" || continue
+
+                if gui_confirm "$groupname grubu silinsin mi?"; then
+                    gui_message "Deneme işlemi: Grup silme - $groupname"
+                fi
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
+}
+
+# Grafiksel ana menü
 gui_main() {
     gui_check_dependencies || return 1
 
@@ -201,18 +272,23 @@ gui_main() {
             1)
                 gui_user_menu
                 ;;
+
             2)
-                gui_message "Grup Yönetimi"
+                gui_group_menu
                 ;;
+
             3)
                 gui_message "Grup Üyeliği Yönetimi"
                 ;;
+
             4)
-                gui_message "Log Kayitlari"
+                gui_message "Log Kayıtları"
                 ;;
+
             5)
                 gui_message "$APP_NAME - Sürüm $APP_VERSION"
                 ;;
+
             0)
                 return 0
                 ;;
