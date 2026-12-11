@@ -122,6 +122,16 @@ run_test "Eksik uyelik parametresi" \
     1 "Gecersiz parametre sayisi." \
     tui_run_action add_user_to_group tui_test
 
+# Basarisiz yonetim islemini taklit et
+add_user() {
+    echo "Yetki veya islem hatasi."
+    return 1
+}
+
+run_test "Basarisiz yonetim islemi" \
+    1 "Yetki veya islem hatasi." \
+    tui_run_action add_user tui_test
+
 echo "========================================"
 echo "Toplam test : $((PASSED + FAILED))"
 echo "Basarili    : $PASSED"
