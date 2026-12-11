@@ -305,6 +305,59 @@ gui_membership_menu() {
 }
 
 # Grafiksel ana menü
+# Log kayitlarini goruntule
+gui_show_logs() {
+    local log_file="${LOG_FILE:-logs/arac.log}"
+
+    if [[ ! -f "$log_file" ]]; then
+        gui_message "Henüz log dosyası oluşturulmamış."
+        return 0
+    fi
+
+    if [[ ! -r "$log_file" ]]; then
+        gui_error "Log dosyası okunamıyor."
+        return 1
+    fi
+
+    if [[ ! -s "$log_file" ]]; then
+        gui_message "Henüz log kaydı bulunmuyor."
+        return 0
+    fi
+
+    tail -n 100 -- "$log_file" | zenity --text-info \
+        --title="Log Kayıtları - Son 100 Kayıt" \
+        --width=850 \
+        --height=550 \
+        --ok-label="Kapat"
+}
+
+# Program bilgilerini goruntule
+gui_show_about() {
+    local info
+
+    info=$(printf '%s\n' \
+        "$APP_NAME" \
+        "" \
+        "Sürüm: $APP_VERSION" \
+        "Platform: Pardus Linux" \
+        "Arayüz: Zenity (GUI)" \
+        "" \
+        "Linux Dersi Dönem Projesi" \
+        "" \
+        "Kullanıcı yönetimi" \
+        "Grup yönetimi" \
+        "Grup üyeliği yönetimi" \
+        "Girdi doğrulama ve güvenlik kontrolleri" \
+        "Log kayıt sistemi" \
+        "CLI, TUI ve GUI arayüzleri")
+
+    printf '%s\n' "$info" | zenity --text-info \
+        --title="Program Bilgileri" \
+        --width=600 \
+        --height=450 \
+        --ok-label="Kapat"
+}
+
 gui_main() {
     gui_check_dependencies || return 1
 
@@ -343,11 +396,11 @@ gui_main() {
                 ;;
 
             4)
-                gui_message "Log Kayıtları"
+                gui_show_logs
                 ;;
 
             5)
-                gui_message "$APP_NAME - Sürüm $APP_VERSION"
+                gui_show_about
                 ;;
 
             0)
