@@ -79,8 +79,7 @@ tui_run_action() {
             ;;
     esac
 
-    tui_message "Deneme islemi: $action $*"
-    return 0
+    tui_show_output "$action" "$@"
 }
 # Kullanici adi al
 tui_input_username() {

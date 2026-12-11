@@ -72,31 +72,31 @@ run_test() {
 
 run_test "Kullanici ekleme" \
     0 "add_user <tui_test>" \
-    tui_show_output add_user tui_test
+    tui_run_action add_user tui_test
 
 run_test "Kullanici guncelleme" \
     0 "update_user <tui_test> <Deneme Kullanici>" \
-    tui_show_output update_user tui_test "Deneme Kullanici"
+    tui_run_action update_user tui_test "Deneme Kullanici"
 
 run_test "Kullanici silme" \
     0 "delete_user <tui_test>" \
-    tui_show_output delete_user tui_test
+    tui_run_action delete_user tui_test
 
 run_test "Grup ekleme" \
     0 "add_group <tui_grup>" \
-    tui_show_output add_group tui_grup
+    tui_run_action add_group tui_grup
 
 run_test "Grup silme" \
     0 "delete_group <tui_grup>" \
-    tui_show_output delete_group tui_grup
+    tui_run_action delete_group tui_grup
 
 run_test "Gruba ekleme" \
     0 "add_user_to_group <tui_test> <tui_grup>" \
-    tui_show_output add_user_to_group tui_test tui_grup
+    tui_run_action add_user_to_group tui_test tui_grup
 
 run_test "Gruptan cikarma" \
     0 "remove_user_from_group <tui_test> <tui_grup>" \
-    tui_show_output remove_user_from_group tui_test tui_grup
+    tui_run_action remove_user_from_group tui_test tui_grup
 
 run_test "Hata kodu" \
     1 "Islem basarisiz." \

@@ -8,6 +8,37 @@ BASE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)" || exit 1
 # shellcheck source=interfaces/tui.sh
 source "$BASE_DIR/interfaces/tui.sh" || exit 1
 
+
+# Sistem hesaplarini degistirmeyen test fonksiyonlari
+
+add_user() {
+    echo "Deneme islemi: add_user $*"
+}
+
+update_user() {
+    echo "Deneme islemi: update_user $*"
+}
+
+delete_user() {
+    echo "Deneme islemi: delete_user $*"
+}
+
+add_group() {
+    echo "Deneme islemi: add_group $*"
+}
+
+delete_group() {
+    echo "Deneme islemi: delete_group $*"
+}
+
+add_user_to_group() {
+    echo "Deneme islemi: add_user_to_group $*"
+}
+
+remove_user_from_group() {
+    echo "Deneme islemi: remove_user_from_group $*"
+}
+
 APP_NAME="TUI Test"
 PASSED=0
 FAILED=0
