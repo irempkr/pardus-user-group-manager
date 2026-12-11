@@ -106,6 +106,22 @@ run_test "Gecersiz islem" \
     1 "Gecersiz islem." \
     tui_run_action bilinmeyen_islem
 
+run_test "Eksik islem adi" \
+    1 "Gecersiz islem." \
+    tui_run_action
+
+run_test "Eksik kullanici parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action add_user
+
+run_test "Fazla grup parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action add_group grup_test fazla
+
+run_test "Eksik uyelik parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action add_user_to_group tui_test
+
 echo "========================================"
 echo "Toplam test : $((PASSED + FAILED))"
 echo "Basarili    : $PASSED"

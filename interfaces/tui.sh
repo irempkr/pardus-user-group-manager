@@ -49,15 +49,28 @@ tui_show_output() {
 }
 # Islem yonlendirme yardimcisi
 tui_run_action() {
-    local action="$1"
+    local action="${1:-}"
+
+    if [[ $# -eq 0 ]]; then
+        tui_message "Gecersiz islem."
+        return 1
+    fi
+
     shift
 
     case "$action" in
-        add_user|update_user|delete_user|\
-        add_group|delete_group|\
-        add_user_to_group|remove_user_from_group)
-            tui_message "Deneme islemi: $action $*"
-            return 0
+        add_user|delete_user|add_group|delete_group)
+            if [[ $# -ne 1 ]]; then
+                tui_message "Gecersiz parametre sayisi."
+                return 1
+            fi
+            ;;
+
+        update_user|add_user_to_group|remove_user_from_group)
+            if [[ $# -ne 2 ]]; then
+                tui_message "Gecersiz parametre sayisi."
+                return 1
+            fi
             ;;
 
         *)
@@ -65,6 +78,9 @@ tui_run_action() {
             return 1
             ;;
     esac
+
+    tui_message "Deneme islemi: $action $*"
+    return 0
 }
 # Kullanici adi al
 tui_input_username() {
