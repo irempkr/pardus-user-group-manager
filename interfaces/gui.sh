@@ -104,6 +104,39 @@ gui_validate_name() {
 }
 
 # Kullanıcı yönetimi alt menüsü
+# Ortak islem yonlendirmesi
+gui_run_action() {
+    local action="${1:-}"
+
+    if [[ $# -eq 0 ]]; then
+        gui_error "Geçersiz işlem."
+        return 1
+    fi
+
+    shift
+
+    case "$action" in
+        add_user|delete_user|add_group|delete_group)
+            if [[ $# -ne 1 ]]; then
+                gui_error "Geçersiz parametre sayısı."
+                return 1
+            fi
+            ;;
+        update_user|add_user_to_group|remove_user_from_group)
+            if [[ $# -ne 2 ]]; then
+                gui_error "Geçersiz parametre sayısı."
+                return 1
+            fi
+            ;;
+        *)
+            gui_error "Geçersiz işlem."
+            return 1
+            ;;
+    esac
+
+    gui_message "Deneme işlemi: $action $*"
+}
+
 gui_user_menu() {
     local choice
     local username
@@ -149,7 +182,7 @@ gui_user_menu() {
                 gui_validate_name "$username" || continue
 
                 if gui_confirm "$username kullanıcısı oluşturulsun mu?"; then
-                    gui_message "Deneme işlemi: Kullanıcı ekleme - $username"
+                    gui_run_action add_user "$username"
                 fi
                 ;;
 
@@ -164,7 +197,7 @@ gui_user_menu() {
                 fi
 
                 if gui_confirm "$username kullanıcısı güncellensin mi?"; then
-                    gui_message "Deneme işlemi: $username - $fullname"
+                    gui_run_action update_user "$username" "$fullname"
                 fi
                 ;;
 
@@ -173,7 +206,7 @@ gui_user_menu() {
                 gui_validate_name "$username" || continue
 
                 if gui_confirm "$username kullanıcısı silinsin mi?"; then
-                    gui_message "Deneme işlemi: Kullanıcı silme - $username"
+                    gui_run_action delete_user "$username"
                 fi
                 ;;
 
@@ -223,7 +256,7 @@ gui_group_menu() {
                 gui_validate_name "$groupname" || continue
 
                 if gui_confirm "$groupname grubu oluşturulsun mu?"; then
-                    gui_message "Deneme işlemi: Grup ekleme - $groupname"
+                    gui_run_action add_group "$groupname"
                 fi
                 ;;
 
@@ -232,7 +265,7 @@ gui_group_menu() {
                 gui_validate_name "$groupname" || continue
 
                 if gui_confirm "$groupname grubu silinsin mi?"; then
-                    gui_message "Deneme işlemi: Grup silme - $groupname"
+                    gui_run_action delete_group "$groupname"
                 fi
                 ;;
 
@@ -281,7 +314,7 @@ gui_membership_menu() {
                 gui_validate_name "$groupname" || continue
 
                 if gui_confirm "$username kullanıcısı $groupname grubuna eklensin mi?"; then
-                    gui_message "Deneme işlemi: $username kullanıcısını $groupname grubuna ekleme"
+                    gui_run_action add_user_to_group "$username" "$groupname"
                 fi
                 ;;
 
@@ -293,7 +326,7 @@ gui_membership_menu() {
                 gui_validate_name "$groupname" || continue
 
                 if gui_confirm "$username kullanıcısı $groupname grubundan çıkarılsın mı?"; then
-                    gui_message "Deneme işlemi: $username kullanıcısını $groupname grubundan çıkarma"
+                    gui_run_action remove_user_from_group "$username" "$groupname"
                 fi
                 ;;
 
