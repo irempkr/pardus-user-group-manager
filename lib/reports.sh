@@ -23,3 +23,15 @@ report_users() {
             printf "Toplam normal kullanici: %d\n", count
         }'
 }
+
+# Oturum acmaya uygun kabuga sahip kullanicilar
+report_login_users() {
+    echo "OTURUM ACMAYA UYGUN KABUGU OLAN KULLANICILAR"
+    echo "========================================"
+
+    getent passwd |
+        awk -F: '$7 ~ /\/(bash|sh|dash|zsh|fish|ksh|csh|tcsh)$/ {
+            print $1 " - " $7
+        }' |
+        sort
+}
