@@ -132,6 +132,36 @@ run_test "Program bilgileri penceresi" \
     gui_show_about
 
 echo "========================================"
+mock_confirm_yes() {
+    zenity() {
+        return 0
+    }
+    gui_confirm "Test"
+}
+
+mock_confirm_no() {
+    zenity() {
+        return 1
+    }
+    gui_confirm "Test"
+}
+
+mock_confirm_close() {
+    zenity() {
+        return 255
+    }
+    gui_confirm "Test"
+}
+
+run_test "Evet onay kontrolu" \
+    0 "" mock_confirm_yes
+
+run_test "Hayir iptal kontrolu" \
+    1 "" mock_confirm_no
+
+run_test "Pencere kapatma kontrolu" \
+    255 "" mock_confirm_close
+
 echo "TEST SONUCLARI"
 echo "========================================"
 echo "Toplam test : $((PASSED + FAILED))"
