@@ -36,6 +36,24 @@ report_login_users() {
         sort
 }
 
+# Kullanicinin parola durumunu sorgula
+get_password_status() {
+    local username="$1"
+    local status
+
+    if status=$(LC_ALL=C passwd -S "$username" 2>/dev/null); then
+        printf '%s\n' "$status"
+        return 0
+    fi
+
+    if status=$(sudo -n env LC_ALL=C passwd -S "$username" 2>/dev/null); then
+        printf '%s\n' "$status"
+        return 0
+    fi
+
+    return 1
+}
+
 # Normal kullanicilarin parola durumlarini raporla
 report_account_status() {
     local username
@@ -63,9 +81,9 @@ report_account_status() {
 
         echo "Kullanici: $username"
 
-        if status=$(passwd -S "$username" 2>/dev/null); then
+        if status=$(get_password_status "$username"); then
 
-            state=$(echo "$status" | awk '{print $2}')
+            state=$(printf '%s\n' "$status" | awk '{print $2}')
 
             case "$state" in
                 P)
@@ -87,7 +105,7 @@ report_account_status() {
             esac
 
         else
-            echo "Parola durumu: Okunamadi"
+            echo "Parola durumu: Okunamadi (yetki veya sorgulama hatasi)"
             unknown=$((unknown + 1))
         fi
 
