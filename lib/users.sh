@@ -120,3 +120,91 @@ validate_user_id "$uid" || return 1
         return 1
     fi
 }
+
+# Hesap islemleri icin kullaniciyi dogrula
+validate_account_target() {
+    local username="${1:-}"
+    local uid
+
+    validate_name "$username" || return 1
+
+    if ! user_exists "$username"; then
+        show_error "Kullanici bulunamadi."
+        return 1
+    fi
+
+    if is_protected_user "$username"; then
+        show_error "Korunan hesap degistirilemez."
+        return 1
+    fi
+
+    uid=$(id -u "$username") || return 1
+
+    validate_user_id "$uid" || return 1
+
+    return 0
+}
+
+# Kullanici parolasini kilitle
+lock_user() {
+    local username="${1:-}"
+    local status
+    local state
+
+    validate_account_target "$username" || return 1
+
+    if ! status=$(sudo env LC_ALL=C passwd -S "$username"); then
+        show_error "Parola durumu sorgulanamadi."
+        return 1
+    fi
+
+    state=$(printf '%s\n' "$status" | awk '{print $2}')
+
+    case "$state" in
+        L)
+            show_error "Kullanici zaten kilitli."
+            return 1
+            ;;
+        P|NP)
+            ;;
+        *)
+            show_error "Parola durumu bilinmiyor."
+            return 1
+            ;;
+    esac
+
+    if sudo passwd -l "$username"; then
+        show_success "Kullanici parolasi kilitlendi: $username"
+    else
+        show_error "Kullanici kilitlenemedi."
+        return 1
+    fi
+}
+
+# Kullanici parola kilidini ac
+unlock_user() {
+    local username="${1:-}"
+    local status
+    local state
+
+    validate_account_target "$username" || return 1
+
+    if ! status=$(sudo env LC_ALL=C passwd -S "$username"); then
+        show_error "Parola durumu sorgulanamadi."
+        return 1
+    fi
+
+    state=$(printf '%s\n' "$status" | awk '{print $2}')
+
+    if [[ "$state" != "L" ]]; then
+        show_error "Kullanici kilitli durumda degil."
+        return 1
+    fi
+
+    if sudo passwd -u "$username"; then
+        show_success "Kullanici parola kilidi acildi: $username"
+    else
+        show_error "Kilit acilamadi. Parola tanimlanmasi gerekebilir."
+        return 1
+    fi
+}
