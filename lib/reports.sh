@@ -1,7 +1,9 @@
 #!/bin/bash
 
 # Normal kullanicilarin temel bilgilerini raporla
-report_users() {
+report_users() (
+    set -o pipefail
+
     printf '%s\n' "KULLANICI RAPORU"
     printf '%s\n' "========================================"
     printf 'Rapor tarihi: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')"
@@ -22,19 +24,7 @@ report_users() {
         END {
             printf "Toplam normal kullanici: %d\n", count
         }'
-}
-
-# Oturum acmaya uygun kabuga sahip kullanicilar
-report_login_users() {
-    echo "OTURUM ACMAYA UYGUN KABUGU OLAN KULLANICILAR"
-    echo "========================================"
-
-    getent passwd |
-        awk -F: '$7 ~ /\/(bash|sh|dash|zsh|fish|ksh|csh|tcsh)$/ {
-            print $1 " - " $7
-        }' |
-        sort
-}
+)
 
 # Kullanicinin parola durumunu sorgula
 get_password_status() {
@@ -53,6 +43,92 @@ get_password_status() {
 
     return 1
 }
+
+# Parola ile oturum acmaya uygun adaylari raporla
+report_login_users() (
+    set -o pipefail
+
+    local users
+    local candidates
+    local username
+    local shell
+    local status
+    local state
+    local eligible=0
+    local excluded=0
+    local unknown=0
+
+    echo "PAROLA ILE OTURUM ACMA UYGUNLUGU"
+    echo "========================================"
+
+    if ! users=$(getent passwd); then
+        echo "Kullanici listesi okunamadi." >&2
+        return 1
+    fi
+
+    if ! candidates=$(printf '%s\n' "$users" |
+        awk -F: \
+            -v min="${USER_UID_MIN:-1000}" \
+            -v max="${USER_UID_MAX:-60000}" '
+            $3 >= min && $3 <= max {
+                print $1 ":" $7
+            }' |
+        sort); then
+
+        echo "Kullanici bilgileri islenemedi." >&2
+        return 1
+    fi
+
+    while IFS=: read -r username shell; do
+        [[ -z "$username" ]] && continue
+
+        if [[ ! -x "$shell" ]] ||
+           ! grep -Fxq -- "$shell" /etc/shells ||
+           [[ "$shell" == */nologin || "$shell" == */false ]]; then
+
+            excluded=$((excluded + 1))
+            continue
+        fi
+
+        if ! status=$(get_password_status "$username"); then
+            echo "$username - Parola durumu okunamadi."
+            unknown=$((unknown + 1))
+            continue
+        fi
+
+        state=$(printf '%s\n' "$status" | awk '{print $2}')
+
+        case "$state" in
+            P)
+                echo "$username - $shell"
+                eligible=$((eligible + 1))
+                ;;
+            L|NP)
+                excluded=$((excluded + 1))
+                ;;
+            *)
+                unknown=$((unknown + 1))
+                ;;
+        esac
+
+    done <<< "$candidates"
+
+    echo "----------------------------------------"
+    echo "Uygun aday sayisi: $eligible"
+    echo "Uygun olmayan: $excluded"
+    echo "Durumu bilinmeyen: $unknown"
+
+    echo
+    echo "Not: Kabuk ve parola durumu esas alinmistir."
+    echo "Diger oturum acma politikalari kapsam disidir."
+
+    if [[ "$unknown" -gt 0 ]]; then
+        echo "UYARI: Rapor eksik bilgi iceriyor." >&2
+        return 1
+    fi
+
+    return 0
+)
 
 # Normal kullanicilarin parola durumlarini raporla
 report_account_status() {
@@ -135,7 +211,9 @@ report_account_status() {
 }
 
 # Sudo grubu uyelerini raporla
-report_sudo_users() {
+report_sudo_users() (
+    set -o pipefail
+
     local group_data
     local members
 
@@ -154,12 +232,16 @@ report_sudo_users() {
         return 0
     fi
 
-    printf '%s\n' "$members" |
+    if ! printf '%s\n' "$members" |
         tr ',' '\n' |
-        sort
+        sort; then
+
+        echo "Sudo grup uyeleri islenemedi." >&2
+        return 1
+    fi
 
     echo "========================================"
-}
+)
 
 # Tum kullanici raporlarini birlestir
 report_all() {
