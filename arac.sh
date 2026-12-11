@@ -42,6 +42,9 @@ source "$BASE_DIR/interfaces/cli.sh" || exit 1
 # shellcheck source=interfaces/tui.sh
 source "$BASE_DIR/interfaces/tui.sh" || exit 1
 
+# shellcheck source=interfaces/gui.sh
+source "$BASE_DIR/interfaces/gui.sh" || exit 1
+
 # Log sistemini baslat
 if ! init_log; then
     echo "HATA: Log sistemi baslatilamadi." >&2
@@ -52,6 +55,14 @@ log_info "Program baslatildi. Surum: $APP_VERSION"
 
 # Arayuz secimi
 case "${1-}" in
+    --gui)
+        if [[ $# -ne 1 ]]; then
+            show_error "Kullanim: ./arac.sh --gui"
+            exit 1
+        fi
+        log_info "GUI arayuzu baslatildi."
+        gui_main
+        ;;
     --tui)
         if [[ $# -ne 1 ]]; then
             show_error "Kullanim: ./arac.sh --tui"
@@ -66,6 +77,9 @@ case "${1-}" in
         if [[ $# -eq 0 && "$DEFAULT_INTERFACE" == "tui" ]]; then
             log_info "Varsayilan TUI arayuzu baslatildi."
             tui_main
+        elif [[ $# -eq 0 && "$DEFAULT_INTERFACE" == "gui" ]]; then
+            log_info "Varsayilan GUI arayuzu baslatildi."
+            gui_main
         else
             cli_main "$@"
         fi

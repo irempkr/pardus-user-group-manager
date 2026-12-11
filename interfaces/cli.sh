@@ -14,6 +14,7 @@ Kullanim:
 
 Genel komutlar:
   --tui                  Whiptail terminal arayuzunu baslat
+  --gui                  Zenity grafiksel arayuzunu baslat
   help, --help, -h       Yardim ekranini goster
   version, --version     Program surumunu goster
 
