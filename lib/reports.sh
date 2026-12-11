@@ -41,11 +41,25 @@ report_account_status() {
     local username
     local status
     local state
+    local users
+    local total=0
+    local active=0
+    local locked=0
+    local no_password=0
+    local unknown=0
 
     echo "KULLANICI HESAP DURUMLARI"
     echo "========================================"
 
+    if ! users=$(getent passwd); then
+        echo "Kullanici listesi okunamadi." >&2
+        return 1
+    fi
+
     while IFS= read -r username; do
+        [[ -z "$username" ]] && continue
+
+        total=$((total + 1))
 
         echo "Kullanici: $username"
 
@@ -56,28 +70,48 @@ report_account_status() {
             case "$state" in
                 P)
                     echo "Parola durumu: Kullanilabilir"
+                    active=$((active + 1))
                     ;;
                 L)
                     echo "Parola durumu: Kilitli"
+                    locked=$((locked + 1))
                     ;;
                 NP)
                     echo "Parola durumu: Tanimlanmamis"
+                    no_password=$((no_password + 1))
                     ;;
                 *)
                     echo "Parola durumu: Bilinmiyor"
+                    unknown=$((unknown + 1))
                     ;;
             esac
 
         else
             echo "Parola durumu: Okunamadi"
+            unknown=$((unknown + 1))
         fi
 
         echo "----------------------------------------"
 
     done < <(
-        getent passwd | awk -F: \
+        printf '%s\n' "$users" | awk -F: \
             -v min="${USER_UID_MIN:-1000}" \
             -v max="${USER_UID_MAX:-60000}" \
             '$3 >= min && $3 <= max {print $1}'
     )
+
+    echo "HESAP DURUMU OZETI"
+    echo "========================================"
+    echo "Toplam kullanici: $total"
+    echo "Kullanilabilir parola: $active"
+    echo "Kilitli parola: $locked"
+    echo "Parolasi tanimlanmamis: $no_password"
+    echo "Durumu bilinmeyen: $unknown"
+
+    if [[ "$unknown" -gt 0 ]]; then
+        echo "UYARI: Rapor eksik bilgi iceriyor." >&2
+        return 1
+    fi
+
+    return 0
 }
