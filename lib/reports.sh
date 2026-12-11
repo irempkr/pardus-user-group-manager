@@ -35,3 +35,49 @@ report_login_users() {
         }' |
         sort
 }
+
+# Normal kullanicilarin parola durumlarini raporla
+report_account_status() {
+    local username
+    local status
+    local state
+
+    echo "KULLANICI HESAP DURUMLARI"
+    echo "========================================"
+
+    while IFS= read -r username; do
+
+        echo "Kullanici: $username"
+
+        if status=$(passwd -S "$username" 2>/dev/null); then
+
+            state=$(echo "$status" | awk '{print $2}')
+
+            case "$state" in
+                P)
+                    echo "Parola durumu: Kullanilabilir"
+                    ;;
+                L)
+                    echo "Parola durumu: Kilitli"
+                    ;;
+                NP)
+                    echo "Parola durumu: Tanimlanmamis"
+                    ;;
+                *)
+                    echo "Parola durumu: Bilinmiyor"
+                    ;;
+            esac
+
+        else
+            echo "Parola durumu: Okunamadi"
+        fi
+
+        echo "----------------------------------------"
+
+    done < <(
+        getent passwd | awk -F: \
+            -v min="${USER_UID_MIN:-1000}" \
+            -v max="${USER_UID_MAX:-60000}" \
+            '$3 >= min && $3 <= max {print $1}'
+    )
+}
