@@ -208,3 +208,77 @@ unlock_user() {
         return 1
     fi
 }
+# CSV dosyasindan toplu kullanici olustur
+add_users_from_csv() {
+    local csv_file="${1:-}"
+    local username
+    local line
+    local line_number=0
+    local total=0
+    local success=0
+    local failed=0
+
+    if [[ -z "$csv_file" ]]; then
+        show_error "CSV dosyasi belirtilmedi."
+        return 1
+    fi
+
+    if [[ ! -f "$csv_file" || ! -r "$csv_file" ]]; then
+        show_error "CSV dosyasi bulunamadi veya okunamiyor."
+        return 1
+    fi
+
+    echo "TOPLU KULLANICI OLUSTURMA"
+    echo "========================================"
+
+    while IFS= read -r line || [[ -n "$line" ]]; do
+
+        line_number=$((line_number + 1))
+
+        # Windows satir sonlarini temizle
+        line="${line%$'\r'}"
+
+        # Bos satirlari atla
+        [[ -z "$line" ]] && continue
+
+        # CSV basligini atla
+        if [[ "$line_number" -eq 1 &&
+              "$line" == "username" ]]; then
+            continue
+        fi
+
+        total=$((total + 1))
+
+        username="$line"
+
+        echo "Islenen kullanici: $username"
+
+        if add_user "$username"; then
+            success=$((success + 1))
+        else
+            failed=$((failed + 1))
+        fi
+
+        echo "----------------------------------------"
+
+    done < "$csv_file"
+
+    echo "TOPLU ISLEM OZETI"
+    echo "========================================"
+    echo "Toplam kullanici: $total"
+    echo "Basarili: $success"
+    echo "Basarisiz: $failed"
+
+    if [[ "$total" -eq 0 ]]; then
+        show_error "CSV dosyasinda kullanici bulunamadi."
+        return 1
+    fi
+
+    if [[ "$failed" -gt 0 ]]; then
+        show_error "Bazi kullanicilar olusturulamadi."
+        return 1
+    fi
+
+    show_success "Toplu kullanici olusturma tamamlandi."
+    return 0
+}
