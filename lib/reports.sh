@@ -115,3 +115,30 @@ report_account_status() {
 
     return 0
 }
+
+# Sudo grubu uyelerini raporla
+report_sudo_users() {
+    local group_data
+    local members
+
+    echo "SUDO GRUBU UYELERI"
+    echo "========================================"
+
+    if ! group_data=$(getent group sudo); then
+        echo "Sudo grubu bulunamadi." >&2
+        return 1
+    fi
+
+    members=$(printf '%s\n' "$group_data" | cut -d: -f4)
+
+    if [[ -z "$members" ]]; then
+        echo "Kayitli ek grup uyesi bulunamadi."
+        return 0
+    fi
+
+    printf '%s\n' "$members" |
+        tr ',' '\n' |
+        sort
+
+    echo "========================================"
+}
