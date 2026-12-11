@@ -56,11 +56,21 @@ gui_show_output() {
     status=$?
 
     if [[ "$status" -eq 0 ]]; then
-        printf '%s\n' "$output" | zenity --text-info \
+        if [[ -z "$output" ]]; then
+            output="İşlem başarıyla tamamlandı."
+        fi
+
+        printf '%s\n' "$output" | zenity \
+            --text-info \
             --title="İşlem Sonucu" \
-            --width=650 \
-            --height=450
+            --width=750 \
+            --height=450 \
+            --ok-label="Kapat"
     else
+        if [[ -z "$output" ]]; then
+            output="İşlem tamamlanamadı."
+        fi
+
         gui_error "$output"
     fi
 
