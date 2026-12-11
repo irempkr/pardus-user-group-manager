@@ -142,3 +142,34 @@ report_sudo_users() {
 
     echo "========================================"
 }
+
+# Tum kullanici raporlarini birlestir
+report_all() {
+    local result=0
+
+    echo "GENEL KULLANICI YONETIM RAPORU"
+    echo "========================================"
+    echo
+
+    report_users || result=1
+
+    echo
+    report_login_users || result=1
+
+    echo
+    report_account_status || result=1
+
+    echo
+    report_sudo_users || result=1
+
+    echo
+    echo "========================================"
+
+    if [[ "$result" -eq 0 ]]; then
+        echo "Rapor basariyla tamamlandi."
+    else
+        echo "UYARI: Rapor eksik bilgiler iceriyor."
+    fi
+
+    return "$result"
+}
