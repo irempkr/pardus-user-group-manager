@@ -450,6 +450,7 @@ report_sudo_users() (
 )
 
 # Tum kullanici raporlarini birlestir
+# Tum kullanici raporlarini birlestir
 report_all() {
     local result=0
 
@@ -472,6 +473,9 @@ report_all() {
     report_sudo_users || result=1
 
     echo
+    report_current_sudo || result=1
+
+    echo
     echo "========================================"
 
     if [[ "$result" -eq 0 ]]; then
@@ -481,4 +485,35 @@ report_all() {
     fi
 
     return "$result"
+}
+
+# Mevcut kullanicinin sudo yetkisini raporla
+report_current_sudo() {
+    local username
+    local permissions
+
+    echo "MEVCUT KULLANICI SUDO YETKI RAPORU"
+    echo "========================================"
+
+    if ! command -v sudo > /dev/null 2>&1; then
+        echo "HATA: Sudo komutu bulunamadi." >&2
+        return 1
+    fi
+
+    if ! username=$(id -un); then
+        echo "HATA: Kullanici bilgisi okunamadi." >&2
+        return 1
+    fi
+
+    echo "Kullanici: $username"
+
+    if permissions=$(LC_ALL=C sudo -n -l 2>&1); then
+        echo "Sudo yetki sorgusu basarili."
+        printf '%s\n' "$permissions"
+        return 0
+    else
+        echo "Sudo yetkisi dogrulanamadi." >&2
+        echo "Yetki veya kimlik dogrulama kontrolu gerekli." >&2
+        return 1
+    fi
 }
