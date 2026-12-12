@@ -14,6 +14,8 @@ whiptail() {
     printf '%s\n' "$@"
 }
 
+# Sistem hesaplarini degistirmeyen test fonksiyonlari
+
 add_user() {
     printf 'add_user <%s>\n' "$1"
 }
@@ -42,10 +44,24 @@ remove_user_from_group() {
     printf 'remove_user_from_group <%s> <%s>\n' "$1" "$2"
 }
 
+lock_user() {
+    printf 'lock_user <%s>\n' "$1"
+}
+
+unlock_user() {
+    printf 'unlock_user <%s>\n' "$1"
+}
+
+add_users_from_csv() {
+    printf 'add_users_from_csv <%s>\n' "$1"
+}
+
 mock_failure() {
     echo "Islem basarisiz."
     return 1
 }
+
+# Test yardimci fonksiyonu
 
 run_test() {
     local name="$1"
@@ -61,14 +77,24 @@ run_test() {
 
     if [[ "$status" -eq "$expected_status" &&
           "$output" == *"$expected_output"* ]]; then
+
         echo "[BASARILI] $name"
         PASSED=$((PASSED + 1))
     else
         echo "[BASARISIZ] $name"
+        echo "Beklenen kod: $expected_status"
+        echo "Gercek kod: $status"
+        echo "Beklenen metin: $expected_output"
         echo "Cikti: $output"
         FAILED=$((FAILED + 1))
     fi
 }
+
+echo "========================================"
+echo "TUI ISLEM TESTLERI"
+echo "========================================"
+
+# Mevcut yonlendirme testleri
 
 run_test "Kullanici ekleme" \
     0 "add_user <tui_test>" \
@@ -98,6 +124,52 @@ run_test "Gruptan cikarma" \
     0 "remove_user_from_group <tui_test> <tui_grup>" \
     tui_run_action remove_user_from_group tui_test tui_grup
 
+# Yeni hesap yonetimi testleri
+
+run_test "Kullanici kilitleme yonlendirmesi" \
+    0 "lock_user <tui_test>" \
+    tui_run_action lock_user tui_test
+
+run_test "Kullanici kilit acma yonlendirmesi" \
+    0 "unlock_user <tui_test>" \
+    tui_run_action unlock_user tui_test
+
+run_test "CSV islem yonlendirmesi" \
+    0 "add_users_from_csv <examples/users.csv>" \
+    tui_run_action add_users_from_csv examples/users.csv
+
+run_test "Bosluk iceren CSV dosya yolu" \
+    0 "add_users_from_csv <Deneme Klasoru/users.csv>" \
+    tui_run_action add_users_from_csv "Deneme Klasoru/users.csv"
+
+# Yeni parametre kontrolleri
+
+run_test "Eksik kilitleme parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action lock_user
+
+run_test "Fazla kilitleme parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action lock_user tui_test fazla
+
+run_test "Eksik kilit acma parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action unlock_user
+
+run_test "Fazla kilit acma parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action unlock_user tui_test fazla
+
+run_test "Eksik CSV parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action add_users_from_csv
+
+run_test "Fazla CSV parametresi" \
+    1 "Gecersiz parametre sayisi." \
+    tui_run_action add_users_from_csv users.csv fazla
+
+# Mevcut hata testleri
+
 run_test "Hata kodu" \
     1 "Islem basarisiz." \
     tui_show_output mock_failure
@@ -123,6 +195,7 @@ run_test "Eksik uyelik parametresi" \
     tui_run_action add_user_to_group tui_test
 
 # Basarisiz yonetim islemini taklit et
+
 add_user() {
     echo "Yetki veya islem hatasi."
     return 1
@@ -131,6 +204,37 @@ add_user() {
 run_test "Basarisiz yonetim islemi" \
     1 "Yetki veya islem hatasi." \
     tui_run_action add_user tui_test
+
+# Yeni basarisiz islem senaryolari
+
+lock_user() {
+    echo "Kullanici zaten kilitli."
+    return 1
+}
+
+unlock_user() {
+    echo "Kullanici kilitli durumda degil."
+    return 1
+}
+
+add_users_from_csv() {
+    echo "Bazi kullanicilar olusturulamadi."
+    return 1
+}
+
+run_test "Basarisiz kilitleme islemi" \
+    1 "Kullanici zaten kilitli." \
+    tui_run_action lock_user tui_test
+
+run_test "Basarisiz kilit acma islemi" \
+    1 "Kullanici kilitli durumda degil." \
+    tui_run_action unlock_user tui_test
+
+run_test "Basarisiz CSV islemi" \
+    1 "Bazi kullanicilar olusturulamadi." \
+    tui_run_action add_users_from_csv users.csv
+
+# Test sonuclari
 
 echo "========================================"
 echo "Toplam test : $((PASSED + FAILED))"

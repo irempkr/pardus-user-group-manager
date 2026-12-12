@@ -48,6 +48,7 @@ tui_show_output() {
     return "$status"
 }
 # Islem yonlendirme yardimcisi
+# Islem yonlendirme yardimcisi
 tui_run_action() {
     local action="${1:-}"
 
@@ -59,7 +60,7 @@ tui_run_action() {
     shift
 
     case "$action" in
-        add_user|delete_user|add_group|delete_group)
+        add_user|delete_user|add_group|delete_group|lock_user|unlock_user|add_users_from_csv)
             if [[ $# -ne 1 ]]; then
                 tui_message "Gecersiz parametre sayisi."
                 return 1
@@ -151,10 +152,12 @@ tui_confirm() {
 }
 
 # Kullanici yonetimi menusu
+# Kullanici yonetimi menusu
 tui_user_menu() {
     local choice
     local username
     local fullname
+    local csv_file
 
     while true; do
         choice=$(whiptail \
@@ -162,13 +165,16 @@ tui_user_menu() {
             --ok-button "Sec" \
             --cancel-button "Geri" \
             --menu "Yapmak istediginiz islemi seciniz:" \
-            20 75 8 \
+            23 75 10 \
             "1" "Tum kullanicilari listele" \
             "2" "Normal kullanicilari listele" \
             "3" "Kullanici bilgilerini goster" \
             "4" "Kullanici ekle" \
             "5" "Kullanici bilgilerini guncelle" \
             "6" "Kullanici sil" \
+            "7" "Kullanici parolasini kilitle" \
+            "8" "Kullanici parola kilidini ac" \
+            "9" "CSV ile toplu kullanici olustur" \
             "0" "Ana menuye don" \
             3>&1 1>&2 2>&3) || return 0
 
@@ -219,13 +225,48 @@ tui_user_menu() {
                 fi
                 ;;
 
+            7)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+
+                if tui_confirm "$username kullanicisinin parolasi kilitlensin mi?"; then
+                    tui_run_action lock_user "$username"
+                fi
+                ;;
+
+            8)
+                username=$(tui_input_username) || continue
+                tui_validate_username "$username" || continue
+
+                if tui_confirm "$username kullanicisinin parola kilidi acilsin mi?"; then
+                    tui_run_action unlock_user "$username"
+                fi
+                ;;
+
+            9)
+                csv_file=$(tui_input_csv_file) || continue
+
+                if [[ -z "$csv_file" ]]; then
+                    tui_message "CSV dosya yolu bos olamaz."
+                    continue
+                fi
+
+                if [[ ! -f "$csv_file" || ! -r "$csv_file" ]]; then
+                    tui_message "CSV dosyasi bulunamadi veya okunamiyor."
+                    continue
+                fi
+
+                if tui_confirm "$csv_file dosyasindan kullanicilar olusturulsun mu?"; then
+                    tui_run_action add_users_from_csv "$csv_file"
+                fi
+                ;;
+
             0)
                 return 0
                 ;;
         esac
     done
 }
-
 # Grup yonetimi menusu
 tui_group_menu() {
     local choice
@@ -501,4 +542,14 @@ tui_report_menu() {
                 ;;
         esac
     done
+}
+# CSV dosya yolunu al
+tui_input_csv_file() {
+    whiptail \
+        --title "CSV Dosyasi" \
+        --ok-button "Tamam" \
+        --cancel-button "Iptal" \
+        --inputbox "CSV dosyasinin yolunu giriniz:" \
+        12 75 \
+        3>&1 1>&2 2>&3
 }
