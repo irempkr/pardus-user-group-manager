@@ -51,6 +51,18 @@ remove_user_from_group() {
     printf 'remove_user_from_group <%s> <%s>\n' "$1" "$2"
 }
 
+lock_user() {
+    printf 'lock_user <%s>\n' "$1"
+}
+
+unlock_user() {
+    printf 'unlock_user <%s>\n' "$1"
+}
+
+add_users_from_csv() {
+    printf 'add_users_from_csv <%s>\n' "$1"
+}
+
 mock_success() {
     echo "Islem basarili."
 }
@@ -163,6 +175,24 @@ run_test "Gruptan cikarma yonlendirmesi" \
     0 "remove_user_from_group <gui_test> <gui_grup>" \
     gui_run_action remove_user_from_group gui_test gui_grup
 
+# Yeni kullanici islemleri
+
+run_test "Kullanici kilitleme yonlendirmesi" \
+    0 "lock_user <gui_test>" \
+    gui_run_action lock_user gui_test
+
+run_test "Kullanici kilit acma yonlendirmesi" \
+    0 "unlock_user <gui_test>" \
+    gui_run_action unlock_user gui_test
+
+run_test "CSV islem yonlendirmesi" \
+    0 "add_users_from_csv <examples/users.csv>" \
+    gui_run_action add_users_from_csv examples/users.csv
+
+run_test "Bosluk iceren CSV dosya yolu" \
+    0 "add_users_from_csv <ornek dosyalar/users.csv>" \
+    gui_run_action add_users_from_csv "ornek dosyalar/users.csv"
+
 # Parametre ve hata kontrolleri
 
 run_test "Gecersiz islem" \
@@ -185,15 +215,67 @@ run_test "Eksik uyelik parametresi" \
     1 "Geçersiz parametre sayısı." \
     gui_run_action add_user_to_group gui_test
 
-# Basarisiz yonetim islemini taklit et
+run_test "Eksik kilitleme parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action lock_user
+
+run_test "Fazla kilitleme parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action lock_user gui_test fazla
+
+run_test "Eksik kilit acma parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action unlock_user
+
+run_test "Fazla kilit acma parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action unlock_user gui_test fazla
+
+run_test "Eksik CSV parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action add_users_from_csv
+
+run_test "Fazla CSV parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action add_users_from_csv users.csv fazla
+
+# Basarisiz yonetim islemlerini taklit et
+
 add_user() {
     echo "Yetki veya islem hatasi."
+    return 1
+}
+
+lock_user() {
+    echo "Kullanici kilitlenemedi."
+    return 1
+}
+
+unlock_user() {
+    echo "Kullanici kilidi acilamadi."
+    return 1
+}
+
+add_users_from_csv() {
+    echo "Toplu kullanici olusturma basarisiz."
     return 1
 }
 
 run_test "Basarisiz yonetim islemi" \
     1 "Yetki veya islem hatasi." \
     gui_run_action add_user gui_test
+
+run_test "Basarisiz kilitleme islemi" \
+    1 "Kullanici kilitlenemedi." \
+    gui_run_action lock_user gui_test
+
+run_test "Basarisiz kilit acma islemi" \
+    1 "Kullanici kilidi acilamadi." \
+    gui_run_action unlock_user gui_test
+
+run_test "Basarisiz CSV islemi" \
+    1 "Toplu kullanici olusturma basarisiz." \
+    gui_run_action add_users_from_csv users.csv
 
 run_test "Program bilgileri penceresi" \
     0 "Program Bilgileri" \

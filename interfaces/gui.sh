@@ -127,7 +127,7 @@ gui_run_action() {
     shift
 
     case "$action" in
-        add_user|delete_user|add_group|delete_group)
+        add_user|delete_user|add_group|delete_group|lock_user|unlock_user|add_users_from_csv)
             if [[ $# -ne 1 ]]; then
                 gui_error "Geçersiz parametre sayısı."
                 return 1
@@ -154,6 +154,7 @@ gui_user_menu() {
     local choice
     local username
     local fullname
+    local csv_file
 
     while true; do
         choice=$(zenity --list \
@@ -163,8 +164,8 @@ gui_user_menu() {
             --column="İşlem" \
             --hide-column=1 \
             --print-column=1 \
-            --width=650 \
-            --height=400 \
+            --width=700 \
+            --height=500 \
             --ok-label="Seç" \
             --cancel-label="Geri" \
             "1" "Tüm kullanıcıları listele" \
@@ -173,6 +174,9 @@ gui_user_menu() {
             "4" "Kullanıcı ekle" \
             "5" "Kullanıcı bilgilerini güncelle" \
             "6" "Kullanıcı sil" \
+            "7" "Kullanıcı parolasını kilitle" \
+            "8" "Kullanıcı parola kilidini aç" \
+            "9" "CSV ile toplu kullanıcı oluştur" \
             "0" "Ana menüye dön") || return 0
 
         case "$choice" in
@@ -220,6 +224,39 @@ gui_user_menu() {
 
                 if gui_confirm "$username kullanıcısı silinsin mi?"; then
                     gui_run_action delete_user "$username"
+                fi
+                ;;
+
+            7)
+                username=$(gui_input_username) || continue
+                gui_validate_name "$username" || continue
+
+                if gui_confirm "$username kullanıcısının parolası kilitlensin mi?"; then
+                    gui_run_action lock_user "$username"
+                fi
+                ;;
+
+            8)
+                username=$(gui_input_username) || continue
+                gui_validate_name "$username" || continue
+
+                if gui_confirm "$username kullanıcısının parola kilidi açılsın mı?"; then
+                    gui_run_action unlock_user "$username"
+                fi
+                ;;
+
+            9)
+                csv_file=$(gui_input_csv) || continue
+
+                if [[ ! -f "$csv_file" || ! -r "$csv_file" ]]; then
+                    gui_error "CSV dosyası bulunamadı veya okunamıyor."
+                    continue
+                fi
+
+                if gui_confirm "Seçilen CSV dosyasından kullanıcılar oluşturulsun mu?
+
+$csv_file"; then
+                    gui_run_action add_users_from_csv "$csv_file"
                 fi
                 ;;
 
@@ -520,4 +557,13 @@ gui_report_menu() {
                 ;;
         esac
     done
+}
+# CSV dosyasi secme penceresi
+gui_input_csv() {
+    zenity --file-selection \
+        --title="CSV Dosyası Seçiniz" \
+        --file-filter="CSV dosyaları | *.csv" \
+        --file-filter="Tüm dosyalar | *" \
+        --width=750 \
+        --height=500
 }
