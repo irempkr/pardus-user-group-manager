@@ -115,6 +115,7 @@ gui_validate_name() {
 
 # Kullanıcı yönetimi alt menüsü
 # Ortak islem yonlendirmesi
+# Islem yonlendirme yardimcisi
 gui_run_action() {
     local action="${1:-}"
 
@@ -132,19 +133,21 @@ gui_run_action() {
                 return 1
             fi
             ;;
+
         update_user|add_user_to_group|remove_user_from_group)
             if [[ $# -ne 2 ]]; then
                 gui_error "Geçersiz parametre sayısı."
                 return 1
             fi
             ;;
+
         *)
             gui_error "Geçersiz işlem."
             return 1
             ;;
     esac
 
-    gui_message "Deneme işlemi: $action $*"
+    gui_show_output "$action" "$@"
 }
 
 gui_user_menu() {

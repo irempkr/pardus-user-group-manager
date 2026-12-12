@@ -12,8 +12,43 @@ APP_VERSION="1.0.0"
 PASSED=0
 FAILED=0
 
+# Gercek Zenity penceresi yerine test ciktisi
 zenity() {
+    if [[ "$1" == "--text-info" ]]; then
+        cat
+    fi
+
     printf '%s\n' "$@"
+}
+
+# Sistem hesaplarini degistirmeyen test fonksiyonlari
+
+add_user() {
+    printf 'add_user <%s>\n' "$1"
+}
+
+update_user() {
+    printf 'update_user <%s> <%s>\n' "$1" "$2"
+}
+
+delete_user() {
+    printf 'delete_user <%s>\n' "$1"
+}
+
+add_group() {
+    printf 'add_group <%s>\n' "$1"
+}
+
+delete_group() {
+    printf 'delete_group <%s>\n' "$1"
+}
+
+add_user_to_group() {
+    printf 'add_user_to_group <%s> <%s>\n' "$1" "$2"
+}
+
+remove_user_from_group() {
+    printf 'remove_user_from_group <%s> <%s>\n' "$1" "$2"
 }
 
 mock_success() {
@@ -29,6 +64,7 @@ mock_arguments() {
     printf '<%s>\n' "$@"
 }
 
+# Test yardimci fonksiyonu
 run_test() {
     local name="$1"
     local expected_status="$2"
@@ -47,6 +83,9 @@ run_test() {
         PASSED=$((PASSED + 1))
     else
         echo "[BASARISIZ] $name"
+        echo "Beklenen kod: $expected_status"
+        echo "Gercek kod: $status"
+        echo "Beklenen metin: $expected_output"
         echo "Cikti: $output"
         FAILED=$((FAILED + 1))
     fi
@@ -55,6 +94,8 @@ run_test() {
 echo "========================================"
 echo "GUI OTOMATIK TESTLERI"
 echo "========================================"
+
+# Pencere testleri
 
 run_test "Bilgilendirme penceresi" \
     0 "--info" gui_message "Test mesaji"
@@ -74,6 +115,15 @@ run_test "Basarili islem penceresi" \
 run_test "Basarisiz islem penceresi" \
     1 "Islem basarisiz." gui_show_output mock_failure
 
+run_test "Basarili islem metni" \
+    0 "Islem basarili." gui_show_output mock_success
+
+run_test "Bosluk iceren parametre aktarimi" \
+    0 "<Deneme Kullanici>" \
+    gui_show_output mock_arguments "Deneme Kullanici"
+
+# Veri giris pencereleri
+
 run_test "Kullanici adi girisi" \
     0 "--entry" gui_input_username
 
@@ -83,33 +133,37 @@ run_test "Grup adi girisi" \
 run_test "Aciklama girisi" \
     0 "--entry" gui_input_fullname
 
+# Ortak fonksiyon yonlendirme testleri
+
 run_test "Kullanici ekleme yonlendirmesi" \
-    0 "add_user gui_test" \
+    0 "add_user <gui_test>" \
     gui_run_action add_user gui_test
 
 run_test "Kullanici guncelleme yonlendirmesi" \
-    0 "update_user gui_test Deneme Kullanici" \
+    0 "update_user <gui_test> <Deneme Kullanici>" \
     gui_run_action update_user gui_test "Deneme Kullanici"
 
 run_test "Kullanici silme yonlendirmesi" \
-    0 "delete_user gui_test" \
+    0 "delete_user <gui_test>" \
     gui_run_action delete_user gui_test
 
 run_test "Grup ekleme yonlendirmesi" \
-    0 "add_group gui_grup" \
+    0 "add_group <gui_grup>" \
     gui_run_action add_group gui_grup
 
 run_test "Grup silme yonlendirmesi" \
-    0 "delete_group gui_grup" \
+    0 "delete_group <gui_grup>" \
     gui_run_action delete_group gui_grup
 
 run_test "Gruba ekleme yonlendirmesi" \
-    0 "add_user_to_group gui_test gui_grup" \
+    0 "add_user_to_group <gui_test> <gui_grup>" \
     gui_run_action add_user_to_group gui_test gui_grup
 
 run_test "Gruptan cikarma yonlendirmesi" \
-    0 "remove_user_from_group gui_test gui_grup" \
+    0 "remove_user_from_group <gui_test> <gui_grup>" \
     gui_run_action remove_user_from_group gui_test gui_grup
+
+# Parametre ve hata kontrolleri
 
 run_test "Gecersiz islem" \
     1 "Geçersiz işlem." \
@@ -127,15 +181,31 @@ run_test "Fazla parametre" \
     1 "Geçersiz parametre sayısı." \
     gui_run_action add_group grup_test fazla
 
+run_test "Eksik uyelik parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action add_user_to_group gui_test
+
+# Basarisiz yonetim islemini taklit et
+add_user() {
+    echo "Yetki veya islem hatasi."
+    return 1
+}
+
+run_test "Basarisiz yonetim islemi" \
+    1 "Yetki veya islem hatasi." \
+    gui_run_action add_user gui_test
+
 run_test "Program bilgileri penceresi" \
     0 "Program Bilgileri" \
     gui_show_about
 
-echo "========================================"
+# Onay ve iptal testleri
+
 mock_confirm_yes() {
     zenity() {
         return 0
     }
+
     gui_confirm "Test"
 }
 
@@ -143,6 +213,7 @@ mock_confirm_no() {
     zenity() {
         return 1
     }
+
     gui_confirm "Test"
 }
 
@@ -150,6 +221,7 @@ mock_confirm_close() {
     zenity() {
         return 255
     }
+
     gui_confirm "Test"
 }
 
@@ -162,6 +234,9 @@ run_test "Hayir iptal kontrolu" \
 run_test "Pencere kapatma kontrolu" \
     255 "" mock_confirm_close
 
+# Test sonuclari
+
+echo "========================================"
 echo "TEST SONUCLARI"
 echo "========================================"
 echo "Toplam test : $((PASSED + FAILED))"
