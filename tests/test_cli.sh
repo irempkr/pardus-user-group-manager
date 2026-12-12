@@ -66,6 +66,15 @@ run_test "Bilinmeyen ana komut" \
 run_test "Bos ana komut" \
     1 "Bilinmeyen komut" ""
 
+run_test "Acik CLI secimi" \
+    0 "Kullanim:" --cli
+
+run_test "CLI yardim komutu" \
+    0 "report all" --cli --help
+
+run_test "CLI kullanici listeleme" \
+    0 "Normal kullanicilar" --cli user list-normal
+
 # Kullanici islemleri testleri
 
 run_test "Kullanici listeleme" \
@@ -91,6 +100,41 @@ run_test "Gecersiz kullanici adi" \
 
 run_test "Gecersiz kullanici komutu" \
     1 "HATA:" user deneme
+
+# Hesap kilitleme parametre testleri
+
+run_test "Eksik kilitleme parametresi" \
+    1 "HATA:" user lock
+
+run_test "Fazla kilitleme parametresi" \
+    1 "HATA:" user lock deneme fazla
+
+run_test "Gecersiz kilitleme kullanici adi" \
+    1 "Gecersiz isim" user lock '123!user'
+
+run_test "Eksik kilit acma parametresi" \
+    1 "HATA:" user unlock
+
+run_test "Fazla kilit acma parametresi" \
+    1 "HATA:" user unlock deneme fazla
+
+run_test "Gecersiz kilit acma kullanici adi" \
+    1 "Gecersiz isim" user unlock '123!user'
+
+# CSV parametre testleri
+
+run_test "Eksik CSV parametresi" \
+    1 "HATA:" user import-csv
+
+run_test "Fazla CSV parametresi" \
+    1 "HATA:" user import-csv deneme.csv fazla
+
+run_test "Bos CSV dosya adi" \
+    1 "CSV dosyasi belirtilmedi" user import-csv ""
+
+run_test "Bulunamayan CSV dosyasi" \
+    1 "CSV dosyasi bulunamadi" \
+    user import-csv "$BASE_DIR/examples/olmayan_test_dosyasi.csv"
 
 # Grup islemleri testleri
 
@@ -138,6 +182,26 @@ run_test "Gecersiz uyelik kullanici adi" \
 run_test "Gecersiz uyelik komutu" \
     1 "HATA:" membership deneme
 
+# Raporlama testleri
+
+run_test "Kullanici raporu" \
+    0 "KULLANICI RAPORU" report users
+
+run_test "Sudo grubu raporu" \
+    0 "SUDO GRUBU UYELERI RAPORU" report sudo
+
+run_test "CLI kullanici raporu" \
+    0 "KULLANICI RAPORU" --cli report users
+
+run_test "Eksik rapor parametresi" \
+    1 "HATA:" report
+
+run_test "Fazla rapor parametresi" \
+    1 "HATA:" report users fazla
+
+run_test "Gecersiz rapor turu" \
+    1 "Gecersiz rapor turu" report deneme
+
 # Test sonuclari
 
 echo "========================================"
@@ -153,4 +217,3 @@ if [[ "$FAILED" -gt 0 ]]; then
 fi
 
 exit 0
-

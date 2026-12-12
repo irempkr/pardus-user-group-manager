@@ -34,6 +34,10 @@ source "$BASE_DIR/lib/users.sh" || exit 1
 # shellcheck source=lib/groups.sh
 source "$BASE_DIR/lib/groups.sh" || exit 1
 
+# Raporlama modulunu yukle
+# shellcheck source=lib/reports.sh
+source "$BASE_DIR/lib/reports.sh" || exit 1
+
 # CLI arayuzunu yukle
 # shellcheck source=interfaces/cli.sh
 source "$BASE_DIR/interfaces/cli.sh" || exit 1
@@ -42,6 +46,7 @@ source "$BASE_DIR/interfaces/cli.sh" || exit 1
 # shellcheck source=interfaces/tui.sh
 source "$BASE_DIR/interfaces/tui.sh" || exit 1
 
+# GUI arayuzunu yukle
 # shellcheck source=interfaces/gui.sh
 source "$BASE_DIR/interfaces/gui.sh" || exit 1
 
@@ -55,14 +60,22 @@ log_info "Program baslatildi. Surum: $APP_VERSION"
 
 # Arayuz secimi
 case "${1-}" in
+    --cli)
+        shift
+        log_info "CLI arayuzu baslatildi."
+        cli_main "$@"
+        ;;
+
     --gui)
         if [[ $# -ne 1 ]]; then
             show_error "Kullanim: ./arac.sh --gui"
             exit 1
         fi
+
         log_info "GUI arayuzu baslatildi."
         gui_main
         ;;
+
     --tui)
         if [[ $# -ne 1 ]]; then
             show_error "Kullanim: ./arac.sh --tui"
@@ -77,9 +90,11 @@ case "${1-}" in
         if [[ $# -eq 0 && "$DEFAULT_INTERFACE" == "tui" ]]; then
             log_info "Varsayilan TUI arayuzu baslatildi."
             tui_main
+
         elif [[ $# -eq 0 && "$DEFAULT_INTERFACE" == "gui" ]]; then
             log_info "Varsayilan GUI arayuzu baslatildi."
             gui_main
+
         else
             cli_main "$@"
         fi

@@ -11,31 +11,45 @@ $APP_NAME
 
 Kullanim:
   ./arac.sh [komut] [alt-komut] [parametreler]
+  ./arac.sh --cli [komut] [alt-komut] [parametreler]
 
 Genel komutlar:
+  --cli                  Komut satiri arayuzunu baslat
   --tui                  Whiptail terminal arayuzunu baslat
   --gui                  Zenity grafiksel arayuzunu baslat
   help, --help, -h       Yardim ekranini goster
   version, --version     Program surumunu goster
 
 Kullanici islemleri:
-  user list                       Tum kullanicilari listele
-  user list-normal                Normal kullanicilari listele
-  user info <kullanici>            Kullanici bilgilerini goster
-  user add <kullanici>             Kullanici olustur
-  user update <kullanici> <aciklama>  Kullanici bilgilerini guncelle
-  user delete <kullanici>          Kullanici sil
+  user list                         Tum kullanicilari listele
+  user list-normal                  Normal kullanicilari listele
+  user info <kullanici>              Kullanici bilgilerini goster
+  user add <kullanici>               Kullanici olustur
+  user update <kullanici> <aciklama> Kullanici bilgilerini guncelle
+  user delete <kullanici>            Kullanici sil
+  user lock <kullanici>              Kullanici parolasini kilitle
+  user unlock <kullanici>            Kullanici parola kilidini ac
+  user import-csv <dosya>            CSV ile toplu kullanici olustur
 
 Grup islemleri:
-  group list                      Tum gruplari listele
-  group info <grup>                Grup bilgilerini goster
-  group add <grup>                 Yeni grup olustur
-  group delete <grup>              Grup sil
+  group list                        Tum gruplari listele
+  group info <grup>                  Grup bilgilerini goster
+  group add <grup>                   Yeni grup olustur
+  group delete <grup>                Grup sil
 
 Grup uyeligi islemleri:
   membership list <kullanici>           Kullanicinin gruplarini listele
   membership add <kullanici> <grup>     Kullaniciyi gruba ekle
   membership remove <kullanici> <grup>  Kullaniciyi gruptan cikar
+
+Raporlama islemleri:
+  report users          Kullanici raporu
+  report login          Oturum acma uygunlugu raporu
+  report status         Hesap durumlari raporu
+  report locked         Kilitli hesaplar raporu
+  report sudo           Sudo grubu uyelik raporu
+  report current-sudo   Mevcut kullanici sudo yetki raporu
+  report all            Genel kullanici raporu
 
 EOF
 }
@@ -103,6 +117,33 @@ cli_user() {
             fi
 
             delete_user "$2"
+            ;;
+
+        lock)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh user lock <kullanici>"
+                return 1
+            fi
+
+            lock_user "$2"
+            ;;
+
+        unlock)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh user unlock <kullanici>"
+                return 1
+            fi
+
+            unlock_user "$2"
+            ;;
+
+        import-csv)
+            if [[ $# -ne 2 ]]; then
+                show_error "Kullanim: ./arac.sh user import-csv <dosya>"
+                return 1
+            fi
+
+            add_users_from_csv "$2"
             ;;
 
         *)
@@ -202,6 +243,63 @@ cli_membership() {
     esac
 }
 
+# Raporlama komut yonlendirmesi
+cli_report() {
+    local action="${1:-}"
+    local status
+
+    if [[ $# -ne 1 ]]; then
+        show_error "Kullanim: ./arac.sh report <rapor-turu>"
+        return 1
+    fi
+
+    case "$action" in
+        users)
+            report_users
+            ;;
+
+        login)
+            report_login_users
+            ;;
+
+        status)
+            report_account_status
+            ;;
+
+        locked)
+            report_locked_users
+            ;;
+
+        sudo)
+            report_sudo_users
+            ;;
+
+        current-sudo)
+            report_current_sudo
+            ;;
+
+        all)
+            report_all
+            ;;
+
+        *)
+            show_error "Gecersiz rapor turu: $action"
+            echo "Yardim icin: ./arac.sh --help"
+            return 1
+            ;;
+    esac
+
+    status=$?
+
+    if [[ "$status" -eq 0 ]]; then
+        log_info "Rapor olusturuldu: $action"
+    else
+        log_error "Rapor tamamlanamadi: $action"
+    fi
+
+    return "$status"
+}
+
 # Ana CLI komut yonlendirme fonksiyonu
 cli_main() {
     local command="${1-help}"
@@ -238,6 +336,11 @@ cli_main() {
         membership)
             shift
             cli_membership "$@"
+            ;;
+
+        report)
+            shift
+            cli_report "$@"
             ;;
 
         *)
