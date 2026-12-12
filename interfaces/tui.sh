@@ -384,6 +384,7 @@ tui_show_about() {
 }
 
 # Ana menu
+# Ana menu
 tui_main() {
     tui_check_dependencies || return 1
 
@@ -397,12 +398,13 @@ tui_main() {
             --ok-button "Sec" \
             --cancel-button "Cikis" \
             --menu "Yapmak istediginiz islemi seciniz:" \
-            20 75 8 \
+            22 75 9 \
             "1" "Kullanici Yonetimi" \
             "2" "Grup Yonetimi" \
             "3" "Grup Uyeligi Yonetimi" \
             "4" "Log Kayitlarini Goruntule" \
             "5" "Program Bilgileri" \
+            "6" "Raporlama Islemleri" \
             "0" "Cikis" \
             3>&1 1>&2 2>&3)
 
@@ -431,6 +433,67 @@ tui_main() {
 
             5)
                 tui_show_about
+                ;;
+
+            6)
+                tui_report_menu
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
+}
+
+# Raporlama menusu
+tui_report_menu() {
+    local choice
+
+    while true; do
+        choice=$(whiptail \
+            --title "Raporlama Islemleri" \
+            --ok-button "Sec" \
+            --cancel-button "Geri" \
+            --menu "Rapor turunu seciniz:" \
+            22 75 9 \
+            "1" "Kullanici raporu" \
+            "2" "Oturum acma uygunlugu raporu" \
+            "3" "Hesap durumlari raporu" \
+            "4" "Kilitli hesaplar raporu" \
+            "5" "Sudo grubu uyelik raporu" \
+            "6" "Mevcut kullanici sudo yetki raporu" \
+            "7" "Genel kullanici raporu" \
+            "0" "Ana menuye don" \
+            3>&1 1>&2 2>&3) || return 0
+
+        case "$choice" in
+            1)
+                tui_show_output report_users
+                ;;
+
+            2)
+                tui_show_output report_login_users
+                ;;
+
+            3)
+                tui_show_output report_account_status
+                ;;
+
+            4)
+                tui_show_output report_locked_users
+                ;;
+
+            5)
+                tui_show_output report_sudo_users
+                ;;
+
+            6)
+                tui_show_output report_current_sudo
+                ;;
+
+            7)
+                tui_show_output report_all
                 ;;
 
             0)
