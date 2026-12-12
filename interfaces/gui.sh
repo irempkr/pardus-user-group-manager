@@ -401,6 +401,7 @@ gui_show_about() {
         --ok-label="Kapat"
 }
 
+# Grafiksel ana menu
 gui_main() {
     gui_check_dependencies || return 1
 
@@ -415,7 +416,7 @@ gui_main() {
             --hide-column=1 \
             --print-column=1 \
             --width=650 \
-            --height=400 \
+            --height=450 \
             --ok-label="Seç" \
             --cancel-label="Çıkış" \
             "1" "Kullanıcı Yönetimi" \
@@ -423,6 +424,7 @@ gui_main() {
             "3" "Grup Üyeliği Yönetimi" \
             "4" "Log Kayıtlarını Görüntüle" \
             "5" "Program Bilgileri" \
+            "6" "Raporlama İşlemleri" \
             "0" "Çıkış") || return 0
 
         case "$choice" in
@@ -444,6 +446,70 @@ gui_main() {
 
             5)
                 gui_show_about
+                ;;
+
+            6)
+                gui_report_menu
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
+}
+# Raporlama islemleri menusu
+gui_report_menu() {
+    local choice
+
+    while true; do
+        choice=$(zenity --list \
+            --title="Raporlama İşlemleri" \
+            --text="Rapor türünü seçiniz:" \
+            --column="No" \
+            --column="Rapor Türü" \
+            --hide-column=1 \
+            --print-column=1 \
+            --width=700 \
+            --height=450 \
+            --ok-label="Seç" \
+            --cancel-label="Geri" \
+            "1" "Kullanıcı raporu" \
+            "2" "Oturum açma uygunluğu raporu" \
+            "3" "Hesap durumları raporu" \
+            "4" "Kilitli hesaplar raporu" \
+            "5" "Sudo grubu üyelik raporu" \
+            "6" "Mevcut kullanıcı sudo yetki raporu" \
+            "7" "Genel kullanıcı raporu" \
+            "0" "Ana menüye dön") || return 0
+
+        case "$choice" in
+            1)
+                gui_show_output report_users
+                ;;
+
+            2)
+                gui_show_output report_login_users
+                ;;
+
+            3)
+                gui_show_output report_account_status
+                ;;
+
+            4)
+                gui_show_output report_locked_users
+                ;;
+
+            5)
+                gui_show_output report_sudo_users
+                ;;
+
+            6)
+                gui_show_output report_current_sudo
+                ;;
+
+            7)
+                gui_show_output report_all
                 ;;
 
             0)
