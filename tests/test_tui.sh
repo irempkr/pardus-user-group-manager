@@ -191,6 +191,41 @@ run_test "Hayir iptal kontrolu" \
 
 run_test "ESC iptal kontrolu" \
     255 "" mock_confirm_escape
+# Cron zaman girisi testleri
+
+CRON_REPORT_HOUR=8
+CRON_REPORT_MINUTE=0
+
+run_test "Cron saat giris penceresi" \
+    0 "Saat giriniz (0-23):" \
+    tui_input_cron_hour
+
+run_test "Cron dakika giris penceresi" \
+    0 "Dakika giriniz (0-59):" \
+    tui_input_cron_minute
+
+# Cron zaman dogrulamasini taklit et
+
+cron_validate_time() {
+    if [[ "$1" == "14" && "$2" == "30" ]]; then
+        return 0
+    fi
+
+    echo "Gecersiz saat veya dakika."
+    return 1
+}
+
+run_test "Gecerli Cron zaman dogrulamasi" \
+    0 "" \
+    tui_validate_cron_time 14 30
+
+run_test "Gecersiz Cron saat dogrulamasi" \
+    1 "Gecersiz saat veya dakika." \
+    tui_validate_cron_time 25 30
+
+run_test "Gecersiz Cron dakika dogrulamasi" \
+    1 "Gecersiz saat veya dakika." \
+    tui_validate_cron_time 14 65
 echo "========================================"
 echo "TEST SONUCLARI"
 echo "========================================"

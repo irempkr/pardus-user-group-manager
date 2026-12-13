@@ -48,7 +48,6 @@ tui_show_output() {
     return "$status"
 }
 # Islem yonlendirme yardimcisi
-# Islem yonlendirme yardimcisi
 tui_run_action() {
     local action="${1:-}"
 
@@ -69,6 +68,20 @@ tui_run_action() {
 
         update_user|add_user_to_group|remove_user_from_group)
             if [[ $# -ne 2 ]]; then
+                tui_message "Gecersiz parametre sayisi."
+                return 1
+            fi
+            ;;
+
+        cron_add_report)
+            if [[ $# -ne 0 && $# -ne 2 ]]; then
+                tui_message "Gecersiz parametre sayisi."
+                return 1
+            fi
+            ;;
+
+        cron_list_reports|cron_remove_report)
+            if [[ $# -ne 0 ]]; then
                 tui_message "Gecersiz parametre sayisi."
                 return 1
             fi
@@ -151,7 +164,6 @@ tui_confirm() {
         --yesno "$message" 12 65
 }
 
-# Kullanici yonetimi menusu
 # Kullanici yonetimi menusu
 tui_user_menu() {
     local choice
@@ -425,7 +437,6 @@ tui_show_about() {
 }
 
 # Ana menu
-# Ana menu
 tui_main() {
     tui_check_dependencies || return 1
 
@@ -446,6 +457,7 @@ tui_main() {
             "4" "Log Kayitlarini Goruntule" \
             "5" "Program Bilgileri" \
             "6" "Raporlama Islemleri" \
+            "7" "Zamanlanmis Raporlama (Cron)" \
             "0" "Cikis" \
             3>&1 1>&2 2>&3)
 
@@ -480,13 +492,16 @@ tui_main() {
                 tui_report_menu
                 ;;
 
+            7)
+                tui_cron_menu
+                ;;
+
             0)
                 return 0
                 ;;
         esac
     done
 }
-
 # Raporlama menusu
 tui_report_menu() {
     local choice
@@ -552,4 +567,91 @@ tui_input_csv_file() {
         --inputbox "CSV dosyasinin yolunu giriniz:" \
         12 75 \
         3>&1 1>&2 2>&3
+}
+# Cron raporlama saatini al
+tui_input_cron_hour() {
+    whiptail \
+        --title "Raporlama Saati" \
+        --ok-button "Tamam" \
+        --cancel-button "Iptal" \
+        --inputbox "Saat giriniz (0-23):" \
+        10 60 "${CRON_REPORT_HOUR:-8}" \
+        3>&1 1>&2 2>&3
+}
+
+# Cron raporlama dakikasini al
+tui_input_cron_minute() {
+    whiptail \
+        --title "Raporlama Dakikasi" \
+        --ok-button "Tamam" \
+        --cancel-button "Iptal" \
+        --inputbox "Dakika giriniz (0-59):" \
+        10 60 "${CRON_REPORT_MINUTE:-0}" \
+        3>&1 1>&2 2>&3
+}
+
+# Cron zaman bilgisini dogrula
+tui_validate_cron_time() {
+    local output
+
+    if ! output=$(cron_validate_time "$1" "$2" 2>&1); then
+        tui_message "$output"
+        return 1
+    fi
+
+    return 0
+}
+# Zamanlanmis raporlama menusu
+tui_cron_menu() {
+    local choice
+    local hour
+    local minute
+
+    while true; do
+        choice=$(whiptail \
+            --title "Zamanlanmis Raporlama" \
+            --ok-button "Sec" \
+            --cancel-button "Geri" \
+            --menu "Yapmak istediginiz islemi seciniz:" \
+            20 75 8 \
+            "1" "Zamanlanmis gorevleri listele" \
+            "2" "Varsayilan saatte gorev ekle" \
+            "3" "Ozel saatte gorev ekle" \
+            "4" "Raporlama gorevini kaldir" \
+            "0" "Ana menuye don" \
+            3>&1 1>&2 2>&3) || return 0
+
+        case "$choice" in
+            1)
+                tui_run_action cron_list_reports
+                ;;
+
+            2)
+                if tui_confirm "Her gun ${CRON_REPORT_HOUR:-8}:${CRON_REPORT_MINUTE:-0} saatinde rapor olusturulsun mu?"; then
+                    tui_run_action cron_add_report
+                fi
+                ;;
+
+            3)
+                hour=$(tui_input_cron_hour) || continue
+                minute=$(tui_input_cron_minute) || continue
+
+                tui_validate_cron_time "$hour" "$minute" || continue
+
+                if tui_confirm "Her gun $hour:$minute saatinde rapor olusturulsun mu?"; then
+                    tui_run_action cron_add_report "$hour" "$minute"
+                fi
+                ;;
+
+            4)
+                if tui_confirm "Zamanlanmis raporlama gorevi kaldirilsin mi?"; then
+                    tui_run_action cron_remove_report
+                fi
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
 }
