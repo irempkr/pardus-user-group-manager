@@ -315,7 +315,128 @@ run_test "Hayir iptal kontrolu" \
 
 run_test "Pencere kapatma kontrolu" \
     255 "" mock_confirm_close
+# Cron zaman girisi testleri
 
+CRON_REPORT_HOUR=8
+CRON_REPORT_MINUTE=0
+
+run_test "Cron saat giris penceresi" \
+    0 "Saat giriniz (0-23):" \
+    gui_input_cron_hour
+
+run_test "Cron dakika giris penceresi" \
+    0 "Dakika giriniz (0-59):" \
+    gui_input_cron_minute
+
+# Cron zaman dogrulamasini taklit et
+
+cron_validate_time() {
+    if [[ "$1" == "14" && "$2" == "30" ]]; then
+        return 0
+    fi
+
+    echo "Gecersiz saat veya dakika."
+    return 1
+}
+
+run_test "Gecerli Cron zaman dogrulamasi" \
+    0 "" \
+    gui_validate_cron_time 14 30
+
+run_test "Gecersiz Cron saat dogrulamasi" \
+    1 "Gecersiz saat veya dakika." \
+    gui_validate_cron_time 25 30
+
+run_test "Gecersiz Cron dakika dogrulamasi" \
+    1 "Gecersiz saat veya dakika." \
+    gui_validate_cron_time 14 65
+
+# Cron taklit fonksiyonlari
+
+cron_add_report() {
+    if [[ $# -eq 0 ]]; then
+        echo "Varsayilan saatte gorev eklendi."
+    else
+        printf 'cron_add_report <%s> <%s>\n' "$1" "$2"
+    fi
+
+    return 0
+}
+
+cron_list_reports() {
+    echo "Zamanlanmis gorevler listelendi."
+    return 0
+}
+
+cron_remove_report() {
+    echo "Zamanlanmis gorev kaldirildi."
+    return 0
+}
+
+# Cron yonlendirme testleri
+
+run_test "Varsayilan Cron gorevi ekleme" \
+    0 "Varsayilan saatte gorev eklendi." \
+    gui_run_action cron_add_report
+
+run_test "Ozel saatte Cron gorevi ekleme" \
+    0 "cron_add_report <14> <30>" \
+    gui_run_action cron_add_report 14 30
+
+run_test "Cron gorevlerini listeleme" \
+    0 "Zamanlanmis gorevler listelendi." \
+    gui_run_action cron_list_reports
+
+run_test "Cron gorevi kaldirma" \
+    0 "Zamanlanmis gorev kaldirildi." \
+    gui_run_action cron_remove_report
+
+# Cron parametre kontrolleri
+
+run_test "Eksik Cron zaman parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action cron_add_report 14
+
+run_test "Fazla Cron zaman parametresi" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action cron_add_report 14 30 fazla
+
+run_test "Cron listeleme fazla parametre" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action cron_list_reports fazla
+
+run_test "Cron kaldirma fazla parametre" \
+    1 "Geçersiz parametre sayısı." \
+    gui_run_action cron_remove_report fazla
+
+# Basarisiz Cron islemlerini taklit et
+
+cron_add_report() {
+    echo "Zamanlanmis raporlama gorevi zaten mevcut."
+    return 1
+}
+
+cron_list_reports() {
+    echo "Crontab okunamadi."
+    return 1
+}
+
+cron_remove_report() {
+    echo "Kaldirilacak raporlama gorevi bulunamadi."
+    return 1
+}
+
+run_test "Basarisiz Cron gorevi ekleme" \
+    1 "zaten mevcut" \
+    gui_run_action cron_add_report
+
+run_test "Basarisiz Cron listeleme" \
+    1 "Crontab okunamadi." \
+    gui_run_action cron_list_reports
+
+run_test "Basarisiz Cron gorevi kaldirma" \
+    1 "Kaldirilacak raporlama gorevi bulunamadi." \
+    gui_run_action cron_remove_report
 # Test sonuclari
 
 echo "========================================"

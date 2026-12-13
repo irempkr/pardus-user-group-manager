@@ -116,6 +116,7 @@ gui_validate_name() {
 # Kullanıcı yönetimi alt menüsü
 # Ortak islem yonlendirmesi
 # Islem yonlendirme yardimcisi
+# Islem yonlendirme yardimcisi
 gui_run_action() {
     local action="${1:-}"
 
@@ -141,6 +142,20 @@ gui_run_action() {
             fi
             ;;
 
+        cron_add_report)
+            if [[ $# -ne 0 && $# -ne 2 ]]; then
+                gui_error "Geçersiz parametre sayısı."
+                return 1
+            fi
+            ;;
+
+        cron_list_reports|cron_remove_report)
+            if [[ $# -ne 0 ]]; then
+                gui_error "Geçersiz parametre sayısı."
+                return 1
+            fi
+            ;;
+
         *)
             gui_error "Geçersiz işlem."
             return 1
@@ -149,7 +164,6 @@ gui_run_action() {
 
     gui_show_output "$action" "$@"
 }
-
 gui_user_menu() {
     local choice
     local username
@@ -442,6 +456,7 @@ gui_show_about() {
 }
 
 # Grafiksel ana menu
+# Grafiksel ana menu
 gui_main() {
     gui_check_dependencies || return 1
 
@@ -465,6 +480,7 @@ gui_main() {
             "4" "Log Kayıtlarını Görüntüle" \
             "5" "Program Bilgileri" \
             "6" "Raporlama İşlemleri" \
+            "7" "Zamanlanmış Raporlama (Cron)" \
             "0" "Çıkış") || return 0
 
         case "$choice" in
@@ -490,6 +506,10 @@ gui_main() {
 
             6)
                 gui_report_menu
+                ;;
+
+            7)
+                gui_cron_menu
                 ;;
 
             0)
@@ -566,4 +586,91 @@ gui_input_csv() {
         --file-filter="Tüm dosyalar | *" \
         --width=750 \
         --height=500
+}
+# Cron raporlama saatini al
+gui_input_cron_hour() {
+    zenity --entry \
+        --title="Raporlama Saati" \
+        --text="Saat giriniz (0-23):" \
+        --entry-text="${CRON_REPORT_HOUR:-8}" \
+        --width=500
+}
+
+# Cron raporlama dakikasini al
+gui_input_cron_minute() {
+    zenity --entry \
+        --title="Raporlama Dakikası" \
+        --text="Dakika giriniz (0-59):" \
+        --entry-text="${CRON_REPORT_MINUTE:-0}" \
+        --width=500
+}
+
+# Cron zaman bilgisini dogrula
+gui_validate_cron_time() {
+    local output
+
+    if ! output=$(cron_validate_time "$1" "$2" 2>&1); then
+        gui_error "$output"
+        return 1
+    fi
+
+    return 0
+}
+# Zamanlanmis raporlama menusu
+gui_cron_menu() {
+    local choice
+    local hour
+    local minute
+
+    while true; do
+        choice=$(zenity --list \
+            --title="Zamanlanmış Raporlama" \
+            --text="Yapmak istediğiniz işlemi seçiniz:" \
+            --column="No" \
+            --column="İşlem" \
+            --hide-column=1 \
+            --print-column=1 \
+            --width=650 \
+            --height=400 \
+            --ok-label="Seç" \
+            --cancel-label="Geri" \
+            "1" "Zamanlanmış görevleri listele" \
+            "2" "Varsayılan saatte görev ekle" \
+            "3" "Özel saatte görev ekle" \
+            "4" "Raporlama görevini kaldır" \
+            "0" "Ana menüye dön") || return 0
+
+        case "$choice" in
+            1)
+                gui_run_action cron_list_reports
+                ;;
+
+            2)
+                if gui_confirm "Her gün ${CRON_REPORT_HOUR:-8}:${CRON_REPORT_MINUTE:-0} saatinde rapor oluşturulsun mu?"; then
+                    gui_run_action cron_add_report
+                fi
+                ;;
+
+            3)
+                hour=$(gui_input_cron_hour) || continue
+                minute=$(gui_input_cron_minute) || continue
+
+                gui_validate_cron_time "$hour" "$minute" || continue
+
+                if gui_confirm "Her gün $hour:$minute saatinde rapor oluşturulsun mu?"; then
+                    gui_run_action cron_add_report "$hour" "$minute"
+                fi
+                ;;
+
+            4)
+                if gui_confirm "Zamanlanmış raporlama görevi kaldırılsın mı?"; then
+                    gui_run_action cron_remove_report
+                fi
+                ;;
+
+            0)
+                return 0
+                ;;
+        esac
+    done
 }
