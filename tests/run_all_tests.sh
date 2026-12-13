@@ -10,6 +10,7 @@ TEST_FILES=(
     "test_tui.sh"
     "test_tui_actions.sh"
     "test_gui.sh"
+    "test_cron.sh"
 )
 
 echo "========================================"

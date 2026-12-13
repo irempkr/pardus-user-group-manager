@@ -62,7 +62,6 @@ cron_list_reports() {
 }
 
 # Zamanlanmis raporlama gorevi ekle
-# Zamanlanmis raporlama gorevi ekle
 cron_add_report() {
     local LC_ALL=C
     local hour="${1:-${CRON_REPORT_HOUR:-8}}"

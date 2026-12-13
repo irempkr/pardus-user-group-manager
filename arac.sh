@@ -37,7 +37,9 @@ source "$BASE_DIR/lib/groups.sh" || exit 1
 # Raporlama modulunu yukle
 # shellcheck source=lib/reports.sh
 source "$BASE_DIR/lib/reports.sh" || exit 1
-
+# Cron modulunu yukle
+# shellcheck source=lib/cron.sh
+source "$BASE_DIR/lib/cron.sh" || exit 1
 # CLI arayuzunu yukle
 # shellcheck source=interfaces/cli.sh
 source "$BASE_DIR/interfaces/cli.sh" || exit 1

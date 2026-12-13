@@ -201,7 +201,34 @@ run_test "Fazla rapor parametresi" \
 
 run_test "Gecersiz rapor turu" \
     1 "Gecersiz rapor turu" report deneme
+# Cron parametre testleri
 
+run_test "Cron yardim ekrani" \
+    0 "cron add" --help
+
+run_test "Eksik Cron alt komutu" \
+    1 "HATA:" cron
+
+run_test "Gecersiz Cron alt komutu" \
+    1 "HATA:" cron deneme
+
+run_test "Eksik Cron zaman parametresi" \
+    1 "HATA:" cron add 8
+
+run_test "Fazla Cron zaman parametresi" \
+    1 "HATA:" cron add 8 30 fazla
+
+run_test "Gecersiz Cron saati" \
+    1 "Gecersiz saat" cron add 25 30
+
+run_test "Gecersiz Cron dakikasi" \
+    1 "Gecersiz saat" cron add 8 65
+
+run_test "Cron listeleme fazla parametre" \
+    1 "HATA:" cron list fazla
+
+run_test "Cron kaldirma fazla parametre" \
+    1 "HATA:" cron remove fazla
 # Test sonuclari
 
 echo "========================================"

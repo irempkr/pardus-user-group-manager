@@ -51,6 +51,11 @@ Raporlama islemleri:
   report current-sudo   Mevcut kullanici sudo yetki raporu
   report all            Genel kullanici raporu
 
+Zamanlanmis raporlama islemleri:
+  cron add                 Varsayilan saatte raporlama gorevi ekle
+  cron add <saat> <dakika> Belirtilen saatte raporlama gorevi ekle
+  cron list                Zamanlanmis raporlama gorevlerini listele
+  cron remove              Zamanlanmis raporlama gorevini kaldir
 EOF
 }
 
@@ -301,6 +306,7 @@ cli_report() {
 }
 
 # Ana CLI komut yonlendirme fonksiyonu
+# Ana CLI komut yonlendirme fonksiyonu
 cli_main() {
     local command="${1-help}"
 
@@ -343,8 +349,54 @@ cli_main() {
             cli_report "$@"
             ;;
 
+        cron)
+            shift
+            cli_cron "$@"
+            ;;
+
         *)
             show_error "Bilinmeyen komut: $command"
+            echo "Yardim icin: ./arac.sh --help"
+            return 1
+            ;;
+    esac
+}
+# Cron komut yonlendirmesi
+cli_cron() {
+    local action="${1:-}"
+
+    case "$action" in
+        add)
+            if [[ $# -eq 1 ]]; then
+                cron_add_report
+            elif [[ $# -eq 3 ]]; then
+                cron_add_report "$2" "$3"
+            else
+                show_error "Kullanim: ./arac.sh cron add [saat dakika]"
+                return 1
+            fi
+            ;;
+
+        list)
+            if [[ $# -ne 1 ]]; then
+                show_error "Kullanim: ./arac.sh cron list"
+                return 1
+            fi
+
+            cron_list_reports
+            ;;
+
+        remove)
+            if [[ $# -ne 1 ]]; then
+                show_error "Kullanim: ./arac.sh cron remove"
+                return 1
+            fi
+
+            cron_remove_report
+            ;;
+
+        *)
+            show_error "Gecersiz veya eksik Cron komutu."
             echo "Yardim icin: ./arac.sh --help"
             return 1
             ;;
