@@ -216,7 +216,28 @@ run_test "Crontab yazma hatasi" \
     1 "Cron gorevi eklenemedi" cron_add_report
 
 MOCK_WRITE_ERROR=0
+# Bos ve hatali Cron parametre testleri
 
+run_test "Bos saat parametresi" \
+    1 "sayisal olmalidir" cron_add_report "" 30
+
+run_test "Bos dakika parametresi" \
+    1 "sayisal olmalidir" cron_add_report 14 ""
+
+run_test "Iki bos zaman parametresi" \
+    1 "sayisal olmalidir" cron_add_report "" ""
+
+run_test "Eksik Cron ekleme parametresi" \
+    1 "Gecersiz Cron parametre sayisi" cron_add_report 14
+
+run_test "Fazla Cron ekleme parametresi" \
+    1 "Gecersiz Cron parametre sayisi" cron_add_report 14 30 fazla
+
+run_test "Hatali parametre sonrasi gorev olusmamasi" \
+    0 "gorevi bulunamadi" cron_list_reports
+
+run_test "Hatali parametre sonrasi diger gorevin korunmasi" \
+    0 "$OTHER_TASK" cron_read_tasks
 # Test sonuclari
 
 echo "========================================"

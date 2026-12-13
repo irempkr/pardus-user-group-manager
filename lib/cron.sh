@@ -62,15 +62,33 @@ cron_list_reports() {
 }
 
 # Zamanlanmis raporlama gorevi ekle
+# Zamanlanmis raporlama gorevi ekle
 cron_add_report() {
     local LC_ALL=C
-    local hour="${1:-${CRON_REPORT_HOUR:-8}}"
-    local minute="${2:-${CRON_REPORT_MINUTE:-0}}"
+    local hour
+    local minute
     local tasks
     local entry
     local marker="# pardus-user-group-manager-report"
     local report_file
     local error_file
+
+    case "$#" in
+        0)
+            hour="${CRON_REPORT_HOUR:-8}"
+            minute="${CRON_REPORT_MINUTE:-0}"
+            ;;
+
+        2)
+            hour="$1"
+            minute="$2"
+            ;;
+
+        *)
+            show_error "Gecersiz Cron parametre sayisi."
+            return 1
+            ;;
+    esac
 
     cron_validate_time "$hour" "$minute" || return 1
 
