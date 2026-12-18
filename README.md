@@ -447,8 +447,53 @@ Bash sözdizimi ve ShellCheck kontrolleri geliştirme sürecinde uygulanmıştı
 | 10 | Hata yönetimi ve dönüş kodları | lib/common.sh:120-152, lib/users.sh:53 | Eksik bağımlılık, yönetim yetkisi ve dönüş kodu kontrolleri |
 ## 14. Ekran Görüntüleri
 
-Bu bölümde CLI, TUI, GUI, Cron ve otomatik test ekran görüntüleri paylaşılacaktır.
+### 14.1. CLI Yardım Ekranı
 
+Komut satırı arayüzünde kullanılabilen komutlar ve parametreler.
+
+![CLI Yardım Ekranı](screenshots/cli_help.png)
+
+### 14.2. CLI Kullanıcı Raporu
+
+Sistemdeki normal kullanıcıların UID, GID, ev dizini ve kabuk bilgileri.
+
+![CLI Kullanıcı Raporu](screenshots/cli_report.png)
+
+### 14.3. Whiptail Ana Menü
+
+Terminal tabanlı kullanıcı arayüzünün ana menüsü.
+
+![TUI Ana Menü](screenshots/tui_main.png)
+
+### 14.4. Whiptail Kullanıcı Yönetimi
+
+Terminal arayüzü üzerinden gerçekleştirilebilen kullanıcı yönetimi işlemleri.
+
+![TUI Kullanıcı Yönetimi](screenshots/tui_users.png)
+
+### 14.5. Zenity Ana Menü
+
+Grafiksel kullanıcı arayüzünün ana menüsü.
+
+![GUI Ana Menü](screenshots/gui_main.png)
+
+### 14.6. Zenity Kullanıcı Raporu
+
+Grafiksel arayüz üzerinden oluşturulan kullanıcı raporu.
+
+![GUI Kullanıcı Raporu](screenshots/gui_report.png)
+
+### 14.7. Cron Zamanlanmış Raporlama
+
+Cron servisi ve otomatik oluşturulan rapor dosyaları.
+
+![Cron Raporlama](screenshots/cron_report.png)
+
+### 14.8. Otomatik Test Sonuçları
+
+CLI, TUI, GUI ve Cron bileşenlerine ait otomatik test sonuçları.
+
+![Otomatik Test Sonuçları](screenshots/tests.png)
 ## 15. Proje Tanıtım Videosu
 
 Projenin kurulumu, üç farklı arayüzün kullanımı ve temel özelliklerinin gösterildiği tanıtım videosunun bağlantısı bu bölüme eklenecektir.
