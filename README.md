@@ -107,6 +107,7 @@ pardus-user-group-manager/
 │   ├── cron.sh
 │   └── logging.sh
 ├── logs/
+├── screenshots/
 └── tests/
     ├── run_all_tests.sh
     ├── test_cli.sh
@@ -274,6 +275,14 @@ csv_test3
 CSV dosyasında her satırda bir kullanıcı adı bulunmaktadır. İlk satırdaki username başlığı isteğe bağlıdır.
 
 Toplu kullanıcı oluşturma özelliği CLI, TUI ve GUI arayüzlerinden kullanılabilmektedir.
+CLI üzerinden toplu kullanıcı oluşturma komutu:
+
+```bash
+sudo -v
+./arac.sh --cli user import-csv examples/users.csv
+```
+
+Mevcut kullanıcı adları tekrar oluşturulmaz ve hata olarak raporlanır.
 
 İşlem sonunda aşağıdaki bilgiler görüntülenmektedir:
 
@@ -442,9 +451,10 @@ Bash sözdizimi ve ShellCheck kontrolleri geliştirme sürecinde uygulanmıştı
 | 5 | if, case ve döngü kullanımı | lib/groups.sh:83, arac.sh:64, lib/users.sh:236 | Koşul, seçim ve döngü yapıları |
 | 6 | Bash dizisi kullanımı | lib/common.sh:124-132 | Gerekli sistem komutlarının dizi içerisinde tutulması |
 | 7 | En az üç komutlu pipe kullanımı | lib/groups.sh:134 | id, tr ve grep komutlarının birlikte kullanılması |
-| 8 | Grep, sed veya awk ile düzenli ifade kullanımı | lib/reports.sh:176-186 | AWK ve gsub ile düzenli ifade kullanılarak hesap tarihi alanlarının işlenmesi
+| 8 | Grep, sed veya awk ile düzenli ifade kullanımı | lib/reports.sh:176-186 | AWK ve gsub ile düzenli ifade kullanılarak hesap tarihi alanlarının işlenmesi |
 | 9 | Yapılandırma dosyası kullanımı | arac.sh:16, config.conf | Program ayarlarının harici dosyadan yüklenmesi |
 | 10 | Hata yönetimi ve dönüş kodları | lib/common.sh:120-152, lib/users.sh:53 | Eksik bağımlılık, yönetim yetkisi ve dönüş kodu kontrolleri |
+
 ## 14. Ekran Görüntüleri
 
 ### 14.1. CLI Yardım Ekranı
@@ -494,6 +504,7 @@ Cron servisi ve otomatik oluşturulan rapor dosyaları.
 CLI, TUI, GUI ve Cron bileşenlerine ait otomatik test sonuçları.
 
 ![Otomatik Test Sonuçları](screenshots/tests.png)
+
 ## 15. Proje Tanıtım Videosu
 
 Projenin kurulumu, üç farklı arayüzün kullanımı ve temel özelliklerinin gösterildiği tanıtım videosunun bağlantısı bu bölüme eklenecektir.
