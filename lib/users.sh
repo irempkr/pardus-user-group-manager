@@ -50,7 +50,7 @@ add_user() {
         show_error "Kullanici zaten mevcut."
         return 1
     fi
-
+    check_admin_permission || return 1
     if sudo useradd -m -s /bin/bash "$username"; then
         show_success "Kullanici olusturuldu: $username"
     else
@@ -79,7 +79,7 @@ delete_user() {
     fi
 
 validate_user_id "$uid" || return 1
-
+    check_admin_permission || return 1
     if sudo userdel "$username"; then
         show_success "Kullanici silindi: $username"
     else
@@ -114,7 +114,7 @@ validate_user_id "$uid" || return 1
         show_error "Aciklama bilgisi bos olamaz."
         return 1
     fi
-
+    check_admin_permission || return 1
     if sudo usermod -c "$fullname" "$username"; then
         show_success "Kullanici bilgileri guncellendi."
     else
@@ -154,7 +154,7 @@ lock_user() {
     local state
 
     validate_account_target "$username" || return 1
-
+    check_admin_permission || return 1
     if ! status=$(sudo env LC_ALL=C passwd -S "$username"); then
         show_error "Parola durumu sorgulanamadi."
         return 1
@@ -190,7 +190,7 @@ unlock_user() {
     local state
 
     validate_account_target "$username" || return 1
-
+    check_admin_permission || return 1
     if ! status=$(sudo env LC_ALL=C passwd -S "$username"); then
         show_error "Parola durumu sorgulanamadi."
         return 1

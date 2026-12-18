@@ -50,7 +50,7 @@ add_group() {
         show_error "Grup zaten mevcut."
         return 1
     fi
-
+     check_admin_permission || return 1
     if sudo groupadd "$groupname"; then
         show_success "Grup olusturuldu: $groupname"
     else
@@ -85,7 +85,7 @@ validate_group_id "$gid" || return 1
         show_error "Grup bir kullanicinin birincil grubudur."
         return 1
     fi
-
+    check_admin_permission || return 1
     if sudo groupdel "$groupname"; then
         show_success "Grup silindi: $groupname"
     else
@@ -135,7 +135,7 @@ validate_group_id "$gid" || return 1
         show_error "Kullanici zaten bu grubun uyesi."
         return 1
     fi
-
+    check_admin_permission || return 1
     if sudo usermod -aG "$groupname" "$username"; then
         show_success "Kullanici gruba eklendi: $username -> $groupname"
     else
@@ -192,7 +192,7 @@ validate_group_id "$gid" || return 1
         show_error "Kullanici bu grubun uyesi degil."
         return 1
     fi
-
+    check_admin_permission || return 1
     if sudo gpasswd -d "$username" "$groupname"; then
         show_success "Kullanici gruptan cikarildi: $username -> $groupname"
     else

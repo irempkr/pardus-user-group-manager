@@ -141,3 +141,12 @@ check_dependencies() {
 
     return "$missing"
 }
+# Yonetim islemleri icin sudo yetkisini kontrol et
+check_admin_permission() {
+    if ! sudo -n -v 2>/dev/null; then
+        show_error "Yonetim yetkisi veya sudo oturumu gerekli."
+        return 1
+    fi
+
+    return 0
+}
