@@ -2,16 +2,21 @@
 
 # Kullanici yonetimi fonksiyonlari
 
+
 # Sistemdeki kullanicilari listele
-list_users() {
+list_users() (
+    set -o pipefail
+
     echo "Sistemdeki kullanicilar:"
     echo "--------------------------------"
 
     getent passwd | cut -d: -f1
-}
+)
 
 # Normal kullanicilari listele
-list_normal_users() {
+list_normal_users() (
+    set -o pipefail
+
     echo "Normal kullanicilar:"
     echo "--------------------------------"
 
@@ -19,8 +24,7 @@ list_normal_users() {
         -v min="${USER_UID_MIN:-1000}" \
         -v max="${USER_UID_MAX:-60000}" \
         '$3 >= min && $3 <= max {print $1}'
-}
-
+)
 # Kullanici bilgilerini goster
 user_info() {
     local username="${1:-}"
@@ -36,8 +40,6 @@ user_info() {
         return 1
     fi
 }
-
-
 # Yeni kullanici olustur
 add_user() {
     local username="${1:-}"

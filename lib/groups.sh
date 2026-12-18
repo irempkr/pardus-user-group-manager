@@ -3,13 +3,14 @@
 # Grup yonetimi fonksiyonlari
 
 # Sistemdeki gruplari listele
-list_groups() {
+list_groups() (
+    set -o pipefail
+
     echo "Sistemdeki gruplar:"
     echo "--------------------------------"
 
     getent group | cut -d: -f1 | sort
-}
-
+)
 # Grup bilgilerini goster
 group_info() {
     local groupname="${1:-}"

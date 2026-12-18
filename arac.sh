@@ -1,5 +1,4 @@
 #!/bin/bash
-
 # Kullanici ve Grup Yonetim Paneli
 # Pardus Linux Donem Projesi
 
