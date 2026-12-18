@@ -116,3 +116,28 @@ is_protected_group() {
             ;;
     esac
 }
+# Temel sistem komutlarini kontrol et
+check_dependencies() {
+    local command_name
+    local missing=0
+
+    local required_commands=(
+        getent id awk grep cut sort tr
+        date dirname mkdir touch cat tail
+        sudo env passwd chage
+        useradd userdel usermod
+        groupadd groupdel gpasswd
+    )
+
+    for command_name in "${required_commands[@]}"; do
+        if ! command -v "$command_name" > /dev/null 2>&1 &&
+           [[ ! -x "/usr/sbin/$command_name" ]] &&
+           [[ ! -x "/sbin/$command_name" ]]; then
+
+            show_error "Eksik bagimlilik: $command_name"
+            missing=1
+        fi
+    done
+
+    return "$missing"
+}

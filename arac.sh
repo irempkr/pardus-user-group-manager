@@ -59,7 +59,8 @@ if ! init_log; then
 fi
 
 log_info "Program baslatildi. Surum: $APP_VERSION"
-
+# Temel sistem bagimliliklarini kontrol et
+check_dependencies || exit 1
 # Arayuz secimi
 case "${1-}" in
     --cli)
