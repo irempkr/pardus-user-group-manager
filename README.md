@@ -507,7 +507,11 @@ CLI, TUI, GUI ve Cron bileşenlerine ait otomatik test sonuçları.
 
 ## 15. Proje Tanıtım Videosu
 
-Projenin kurulumu, üç farklı arayüzün kullanımı ve temel özelliklerinin gösterildiği tanıtım videosunun bağlantısı bu bölüme eklenecektir.
+Projenin kurulum aşamaları, CLI, TUI ve GUI arayüzleri, raporlama, Cron, loglama ve otomatik test özellikleri aşağıdaki tanıtım videosunda açıklanmaktadır.
+
+**YouTube Video Bağlantısı:**
+
+[Pardus Kullanıcı ve Grup Yönetim Paneli - Proje Tanıtım Videosu](https://youtu.be/vUelj8YyM2A)
 
 ## 16. Geliştirme Süreci
 
